@@ -1,0 +1,2863 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vahyin İzinde: Büyük Meydan Okuma | 8. Sınıf DKAB</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --boys-red: #ff2a4b;
+      --boys-gold: #ffbe0b;
+      --girls-cyan: #00d4ff;
+      --girls-pink: #ff4fd8;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 15% 15%, #1e1b4b 0%, #090d1f 55%, #050711 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+    }
+    .font-display { font-family: "Outfit", "Inter", system-ui, sans-serif; }
+    .glass {
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+    }
+    .glass-boys {
+      background: linear-gradient(145deg, rgba(255, 42, 75, 0.18), rgba(15, 23, 42, 0.85));
+      border: 1.5px solid rgba(255, 42, 75, 0.5);
+      box-shadow: 0 0 24px rgba(255, 42, 75, 0.18);
+    }
+    .glass-girls {
+      background: linear-gradient(145deg, rgba(0, 212, 255, 0.18), rgba(15, 23, 42, 0.85));
+      border: 1.5px solid rgba(0, 212, 255, 0.5);
+      box-shadow: 0 0 24px rgba(0, 212, 255, 0.18);
+    }
+    .btn-arcade {
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+      cursor: pointer;
+    }
+    .btn-arcade:hover { transform: translateY(-2px); filter: brightness(1.07); }
+    .btn-arcade:active { transform: scale(0.97); }
+    .game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      border-radius: 1rem;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float { animation: floatSlow 3.2s ease-in-out infinite; }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 12px rgba(251, 191, 36, 0.35); }
+      50% { box-shadow: 0 0 26px rgba(251, 191, 36, 0.75); }
+    }
+    .animate-glow { animation: pulseGlow 2s infinite; }
+    .screen { display: none; }
+    .screen.active { display: flex; }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+
+  <!-- Global Toast Notification (No alert/confirm) -->
+  <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] pointer-events-none opacity-0 transition-all duration-300">
+    <div id="toast-inner" class="px-5 py-3 rounded-2xl bg-slate-900/95 border border-amber-400/60 text-white font-bold text-sm shadow-2xl flex items-center gap-2">
+      <span id="toast-icon">✨</span>
+      <span id="toast-msg">Bildirim</span>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SCREEN 1: HOME / LANDING                                              -->
+  <!-- ===================================================================== -->
+  <section id="screen-home" class="screen active flex-col items-center justify-center flex-1 p-4 sm:p-6">
+    <main class="w-full max-w-5xl flex flex-col gap-5">
+
+      <!-- Hero Banner with Mascots -->
+      <div class="glass rounded-3xl p-5 sm:p-7 relative overflow-hidden border border-white/15">
+        <div class="grid grid-cols-1 md:grid-cols-12 items-center gap-4">
+          <!-- Left Mascot: Lightning McQueen (#95) -->
+          <div class="md:col-span-3 flex flex-col items-center">
+            <div id="home-mascot-boys" class="w-36 h-28 sm:w-44 sm:h-32 animate-float"></div>
+            <span class="mt-1 px-3 py-1 rounded-full bg-[#ff2a4b]/25 border border-[#ff2a4b]/60 text-[#ffbe0b] font-black text-xs tracking-wide">🏎️ ERKEKLER • #95</span>
+          </div>
+
+          <!-- Center Title -->
+          <div class="md:col-span-6 text-center flex flex-col items-center gap-2">
+            <span class="px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300 font-black text-[11px] sm:text-xs tracking-wider uppercase">
+              8. SINIF DKAB • 5. ÜNİTE: KUR'AN-I KERİM VE ÖZELLİKLERİ
+            </span>
+            <h1 class="font-display text-3xl sm:text-5xl font-black tracking-tight bg-gradient-to-r from-[#ffbe0b] via-white to-[#00d4ff] bg-clip-text text-transparent leading-tight">
+              VAHYİN İZİNDE
+            </h1>
+            <p class="font-display text-sm sm:text-base font-extrabold text-amber-300 tracking-wide">
+              BÜYÜK MEYDAN OKUMA • ERKEKLER vs KIZLAR
+            </p>
+            <p class="text-slate-300 text-xs sm:text-sm max-w-lg mx-auto leading-relaxed">
+              PC'den <strong>HOST</strong> odasını aç, öğrenciler karekodla telefonlarından katılsın. 69 soruluk rastgele havuz, 4 sn hızlı cevaplı yarış, sürükle-bırak okçuluk, 2'li 4 yollu labirent, <strong>Penaltı Düellosu</strong> ve şıksız final seni bekliyor!
+            </p>
+          </div>
+
+          <!-- Right Mascot: Anna (KIZLAR) -->
+          <div class="md:col-span-3 flex flex-col items-center">
+            <div id="home-mascot-girls" class="w-32 h-32 sm:w-36 sm:h-36 animate-float" style="animation-delay: 0.4s;"></div>
+            <span class="mt-1 px-3 py-1 rounded-full bg-[#00d4ff]/25 border border-[#00d4ff]/60 text-[#00d4ff] font-black text-xs tracking-wide">❄️ KIZLAR • ANNA</span>
+          </div>
+        </div>
+
+        <!-- Primary Action Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-6">
+          <button onclick="createHostRoom()" class="btn-arcade p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-400 to-rose-500 text-slate-950 font-black text-base sm:text-lg shadow-xl flex items-center justify-center gap-3">
+            <span class="text-2xl">🖥️</span>
+            <div class="text-left">
+              <div class="font-display text-lg sm:text-xl leading-none">HOST (ODA KUR)</div>
+              <div class="text-[11px] font-extrabold opacity-80">PC / Akıllı Tahta Ekranı</div>
+            </div>
+          </button>
+
+          <button onclick="openJoinScreen()" class="btn-arcade p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-cyan-400 via-sky-500 to-indigo-500 text-slate-950 font-black text-base sm:text-lg shadow-xl flex items-center justify-center gap-3">
+            <span class="text-2xl">📱</span>
+            <div class="text-left">
+              <div class="font-display text-lg sm:text-xl leading-none">PLAY (OYUNA KATIL)</div>
+              <div class="text-[11px] font-extrabold opacity-80">Öğrenci Telefon Ekranı</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- 5 Quick Demo Previews -->
+      <div class="glass rounded-3xl p-4 sm:p-5 w-full border border-white/10">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xl">🎮</span>
+            <h2 class="font-display font-black text-sm sm:text-base text-white">Hızlı Önizleme (Demo) — Tek Tıkla Dene</h2>
+          </div>
+          <span class="text-[11px] text-slate-400 hidden sm:inline">Tüm 4 bölümü ikinci cihaza gerek kalmadan test et</span>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5">
+          <button onclick="openDemo('boys_race', 1)" class="btn-arcade p-3 rounded-2xl bg-[#ff2a4b]/20 hover:bg-[#ff2a4b]/30 border border-[#ff2a4b]/50 text-left">
+            <span class="text-[10px] font-black text-[#ffbe0b] block">8 SN SÜRÜŞ + 4 SN CEVAP</span>
+            <span class="text-xs sm:text-sm font-extrabold text-white">🏎️ Erkekler Yarışı</span>
+          </button>
+          <button onclick="openDemo('girls_archery', 1)" class="btn-arcade p-3 rounded-2xl bg-[#00d4ff]/20 hover:bg-[#00d4ff]/30 border border-[#00d4ff]/50 text-left">
+            <span class="text-[10px] font-black text-[#00d4ff] block">SÜRÜKLE-BIRAK • SV 1-5</span>
+            <span class="text-xs sm:text-sm font-extrabold text-white">🏹 Kızlar Ok Atma</span>
+          </button>
+          <button onclick="openDemo('maze')" class="btn-arcade p-3 rounded-2xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/50 text-left">
+            <span class="text-[10px] font-black text-emerald-300 block">2'Lİ 4 YOLLU HARİTA</span>
+            <span class="text-xs sm:text-sm font-extrabold text-white">🧭 Canlı Labirent</span>
+          </button>
+          <button onclick="openDemo('penalty')" class="btn-arcade p-3 rounded-2xl bg-lime-500/20 hover:bg-lime-500/30 border border-lime-400/50 text-left">
+            <span class="text-[10px] font-black text-lime-300 block">ŞUTÖR VS KALECİ</span>
+            <span class="text-xs sm:text-sm font-extrabold text-white">⚽ Penaltı Düellosu</span>
+          </button>
+          <button onclick="openDemo('vault')" class="btn-arcade p-3 rounded-2xl bg-purple-500/20 hover:bg-purple-500/30 border border-purple-400/50 text-left col-span-2 sm:col-span-1">
+            <span class="text-[10px] font-black text-purple-300 block">ŞIKSIZ YAZMALI • 2X</span>
+            <span class="text-xs sm:text-sm font-extrabold text-white">🔐 Final Şifre Kırıcı</span>
+          </button>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SCREEN 2: PLAYER JOIN                                                 -->
+  <!-- ===================================================================== -->
+  <section id="screen-join" class="screen flex-col items-center justify-center flex-1 p-4">
+    <div class="glass rounded-3xl p-5 sm:p-7 w-full max-w-md border border-white/15 flex flex-col gap-4">
+      <div class="flex items-center justify-between">
+        <button onclick="goHome()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">← Ana Menü</button>
+        <span class="text-xs font-black text-cyan-300 uppercase">📱 Oyuncu Girişi</span>
+      </div>
+
+      <div class="text-center">
+        <h2 class="font-display text-2xl font-black text-white">Arenaya Katıl!</h2>
+        <p class="text-xs text-slate-400 mt-1">Tahtadaki 4 haneli oda kodunu gir, adını yaz ve takımını seç.</p>
+      </div>
+
+      <div class="flex flex-col gap-3">
+        <div>
+          <label class="text-[11px] font-black text-slate-300 uppercase block mb-1">4 Haneli Oda Kodu</label>
+          <input id="join-code" type="text" maxlength="4" inputmode="numeric" placeholder="Örn: 4821"
+            class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-white/20 text-center font-display text-2xl font-black tracking-[0.35em] text-amber-300 focus:outline-none focus:border-amber-400" />
+        </div>
+
+        <div>
+          <label class="text-[11px] font-black text-slate-300 uppercase block mb-1">Adın / Takma Adın</label>
+          <input id="join-name" type="text" maxlength="18" placeholder="Örn: Ahmet veya Zeynep"
+            class="w-full px-4 py-3 rounded-2xl bg-slate-900/90 border border-white/20 text-white font-bold text-base focus:outline-none focus:border-cyan-400" />
+        </div>
+
+        <div>
+          <label class="text-[11px] font-black text-slate-300 uppercase block mb-1.5">Takımını Seç</label>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" id="pick-boys" onclick="selectJoinTeam('boys')"
+              class="btn-arcade p-3 rounded-2xl glass-boys flex flex-col items-center gap-1 opacity-70">
+              <span class="text-2xl">🏎️</span>
+              <span class="font-display font-black text-sm text-[#ffbe0b]">ERKEKLER</span>
+            </button>
+            <button type="button" id="pick-girls" onclick="selectJoinTeam('girls')"
+              class="btn-arcade p-3 rounded-2xl glass-girls flex flex-col items-center gap-1 opacity-70">
+              <span class="text-2xl">❄️</span>
+              <span class="font-display font-black text-sm text-[#00d4ff]">KIZLAR</span>
+            </button>
+          </div>
+        </div>
+
+        <button onclick="submitPlayerJoin()" class="btn-arcade mt-2 w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-display font-black text-lg shadow-xl">
+          OYUNA GİR 🚀
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SCREEN 3: HOST DASHBOARD (SMARTBOARD / PC)                            -->
+  <!-- ===================================================================== -->
+  <section id="screen-host" class="screen flex-col flex-1 p-3 sm:p-5 max-w-7xl mx-auto w-full gap-3">
+    <!-- Host Top Bar -->
+    <header class="glass rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 border border-white/15">
+      <div class="flex items-center gap-2.5">
+        <button onclick="goHome()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">🏠 Çıkış</button>
+        <span class="px-3 py-1 rounded-xl bg-amber-400/20 border border-amber-400/50 text-amber-300 font-display font-black text-sm">
+          ODA: <strong id="host-room-code">----</strong>
+        </span>
+        <span id="host-stage-badge" class="px-3 py-1 rounded-xl bg-indigo-500/25 border border-indigo-400/40 text-indigo-200 font-black text-xs">
+          LOBİ
+        </span>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="sync-mode-badge" class="px-2.5 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-slate-300">📡 Yerel / Canlı</span>
+        <button onclick="toggleSound()" id="sound-btn" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">🔊 Ses Açık</button>
+      </div>
+    </header>
+
+    <!-- Host Main Dynamic Container -->
+    <div id="host-content" class="flex-1 flex flex-col gap-3"></div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SCREEN 4: PLAY SCREEN (STUDENT MOBILE)                                -->
+  <!-- ===================================================================== -->
+  <section id="screen-play" class="screen flex-col flex-1 p-3 max-w-lg mx-auto w-full gap-2.5">
+    <header class="glass rounded-2xl px-3.5 py-2 flex items-center justify-between border border-white/15">
+      <div class="flex items-center gap-2">
+        <span id="play-team-pill" class="px-2.5 py-0.5 rounded-lg text-[11px] font-black">TAKIM</span>
+        <span id="play-player-name" class="font-extrabold text-sm text-white truncate max-w-[130px]">Oyuncu</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-xs font-black text-amber-300">⭐ <span id="play-my-score">0</span></span>
+        <button onclick="goHome()" class="px-2 py-1 rounded-lg bg-slate-800 text-[11px] font-bold text-slate-300">Çık</button>
+      </div>
+    </header>
+
+    <div id="play-content" class="flex-1 flex flex-col gap-2.5"></div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SCREEN 5: QUICK DEMO MODAL / SANDBOX                                  -->
+  <!-- ===================================================================== -->
+  <section id="screen-demo" class="screen flex-col flex-1 p-3 sm:p-5 max-w-5xl mx-auto w-full gap-3">
+    <header class="glass rounded-2xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 border border-white/15">
+      <div class="flex items-center gap-2">
+        <button onclick="closeDemo()" class="px-3.5 py-1.5 rounded-xl bg-rose-500/25 hover:bg-rose-500/40 border border-rose-400/50 text-xs font-black text-rose-200">← Ana Menü</button>
+        <h3 id="demo-title" class="font-display font-black text-sm sm:text-base text-white">Demo</h3>
+      </div>
+      <div id="demo-level-bar" class="hidden flex items-center gap-1"></div>
+    </header>
+
+    <div id="demo-mount" class="flex-1 flex flex-col gap-3"></div>
+  </section>
+
+  <script type="module">
+    // =========================================================================
+    // 1. SAFE OPTIONAL FIREBASE + BROADCASTCHANNEL SYNC ENGINE (NO LOCALSTORAGE)
+    // =========================================================================
+    let useFirebase = false;
+    let db = null, auth = null, currentUser = null;
+    let fbMods = {};
+    const appId = typeof __app_id !== "undefined" ? __app_id : "vahyin-izinde-8dkab";
+
+    // In-memory + BroadcastChannel fallback store (works seamlessly across tabs/demos without localStorage)
+    const bc = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("vahyin_izinde_sync_v2") : null;
+    const localRooms = new Map(); // code -> { room, players: Map, answers: Map }
+
+    // ===================== FIREBASE AYARLARI (BURAYI DOLDUR) =====================
+    // Firebase konsolundan aldığın "firebaseConfig" değerlerini aşağıya yapıştır.
+    const MY_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCCdLeeAi1XVE4JdHl7cwvqya4VJH9CxJI",
+      authDomain: "vahyin-izinde-579fb.firebaseapp.com",
+      projectId: "vahyin-izinde-579fb",
+      storageBucket: "vahyin-izinde-579fb.firebasestorage.app",
+      messagingSenderId: "178102395561",
+      appId: "1:178102395561:web:fb1d9680f971df64717fb8"
+    };
+    // =============================================================================
+
+    // ---- Hata görünürlüğü: sorun olursa ekranda kırmızı kutuda gösterir ----
+    function showErr(msg) {
+      try {
+        let box = document.getElementById("err-overlay");
+        if (!box) {
+          box = document.createElement("div");
+          box.id = "err-overlay";
+          box.style.cssText = "position:fixed;left:8px;right:8px;bottom:8px;z-index:9999;background:#7f1d1d;color:#fff;border:2px solid #fca5a5;border-radius:12px;padding:12px 14px;font:600 13px/1.4 Inter,system-ui,sans-serif;white-space:pre-wrap;word-break:break-word;";
+          box.onclick = () => box.remove();
+          document.body.appendChild(box);
+        }
+        box.textContent = "⚠️ HATA (kapatmak için dokun)\n" + msg;
+      } catch (e) {}
+    }
+    window.addEventListener("error", e => showErr(String(e.message || e.error)));
+    window.addEventListener("unhandledrejection", e => {
+      const r = e.reason || {};
+      showErr((r.code ? r.code + " — " : "") + (r.message || String(r)));
+    });
+    function withTimeout(promise, ms, label) {
+      return Promise.race([
+        promise,
+        new Promise((_, rej) => setTimeout(() => rej(new Error(label + " (" + (ms/1000) + " sn içinde cevap gelmedi). Firestore veritabanı oluşturulmamış, kurallar yayınlanmamış ya da ağ engelli olabilir.")), ms))
+      ]);
+    }
+
+    async function initRealtimeBackend() {
+      const badge = document.getElementById("sync-mode-badge");
+      const hasEnvCfg = typeof __firebase_config !== "undefined" && __firebase_config;
+      const hasMyCfg = !!(MY_FIREBASE_CONFIG.apiKey && MY_FIREBASE_CONFIG.projectId);
+      if (!hasEnvCfg && !hasMyCfg) {
+        if (badge) badge.textContent = "⚠️ Firebase ayarlanmadı (sadece tek cihaz)";
+        return;
+      }
+      try {
+        const cfg = hasEnvCfg
+          ? (typeof __firebase_config === "string" ? JSON.parse(__firebase_config) : __firebase_config)
+          : MY_FIREBASE_CONFIG;
+        const [appMod, authMod, fsMod] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+        ]);
+        fbMods = { ...appMod, ...authMod, ...fsMod };
+        const app = fbMods.initializeApp(cfg);
+        auth = fbMods.getAuth(app);
+        // Bazı ağlarda/tarayıcılarda Firestore'un varsayılan bağlantısı takılır; "long polling" bunu aşar.
+        try {
+          db = fbMods.initializeFirestore(app, { experimentalForceLongPolling: true });
+        } catch (e) {
+          db = fbMods.getFirestore(app);
+        }
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await fbMods.signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await fbMods.signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        if (currentUser) {
+          useFirebase = true;
+          if (badge) badge.textContent = "🟢 Canlı Bulut Bağlı";
+        }
+      } catch (err) {
+        console.warn("Firebase fallback active:", err);
+        useFirebase = false;
+        if (badge) badge.textContent = "📡 Yerel / Bot Modu";
+      }
+    }
+
+    function ensureLocalRoom(code) {
+      if (!localRooms.has(code)) {
+        localRooms.set(code, { room: null, players: new Map(), answers: new Map() });
+      }
+      return localRooms.get(code);
+    }
+
+    function broadcastLocal(type, code, payload) {
+      if (bc) {
+        try { bc.postMessage({ type, code, payload }); } catch (e) {}
+      }
+    }
+
+    // Unified DB helpers
+    async function dbSetRoom(code, data) {
+      if (useFirebase && currentUser) {
+        const ref = fbMods.doc(db, "artifacts", appId, "public", "data", "rooms", code);
+        await fbMods.setDoc(ref, data);
+      } else {
+        const lr = ensureLocalRoom(code);
+        lr.room = { ...data };
+        broadcastLocal("room", code, lr.room);
+        if (roomCode === code) handleRoomUpdate(lr.room);
+      }
+    }
+
+    async function dbUpdateRoom(code, patch) {
+      if (useFirebase && currentUser) {
+        const ref = fbMods.doc(db, "artifacts", appId, "public", "data", "rooms", code);
+        await fbMods.updateDoc(ref, patch);
+      } else {
+        const lr = ensureLocalRoom(code);
+        lr.room = { ...(lr.room || {}), ...patch };
+        broadcastLocal("room", code, lr.room);
+        if (roomCode === code) handleRoomUpdate(lr.room);
+      }
+    }
+
+    async function dbGetRoom(code) {
+      if (useFirebase && currentUser) {
+        const ref = fbMods.doc(db, "artifacts", appId, "public", "data", "rooms", code);
+        const snap = await fbMods.getDoc(ref);
+        return snap.exists() ? snap.data() : null;
+      } else {
+        return localRooms.get(code)?.room || null;
+      }
+    }
+
+    async function dbSetPlayer(code, playerId, data) {
+      if (useFirebase && currentUser) {
+        const ref = fbMods.doc(db, "artifacts", appId, "public", "data", `room_${code}_players`, playerId);
+        await fbMods.setDoc(ref, data, { merge: true });
+      } else {
+        const lr = ensureLocalRoom(code);
+        const prev = lr.players.get(playerId) || {};
+        const merged = { ...prev, ...data, id: playerId };
+        lr.players.set(playerId, merged);
+        broadcastLocal("player", code, merged);
+        if (roomCode === code) handlePlayersUpdate(Array.from(lr.players.values()));
+      }
+    }
+
+    async function dbSetAnswer(code, ansId, data) {
+      if (useFirebase && currentUser) {
+        const ref = fbMods.doc(db, "artifacts", appId, "public", "data", `room_${code}_answers`, ansId);
+        await fbMods.setDoc(ref, data);
+      } else {
+        const lr = ensureLocalRoom(code);
+        const full = { ...data, id: ansId };
+        lr.answers.set(ansId, full);
+        broadcastLocal("answer", code, full);
+        if (roomCode === code) handleAnswersUpdate(Array.from(lr.answers.values()));
+      }
+    }
+
+    if (bc) {
+      bc.onmessage = (ev) => {
+        const { type, code, payload } = ev.data || {};
+        if (!code) return;
+        const lr = ensureLocalRoom(code);
+        if (type === "room") {
+          lr.room = payload;
+          if (roomCode === code) handleRoomUpdate(lr.room);
+        } else if (type === "player") {
+          lr.players.set(payload.id, payload);
+          if (roomCode === code) handlePlayersUpdate(Array.from(lr.players.values()));
+        } else if (type === "answer") {
+          lr.answers.set(payload.id, payload);
+          if (roomCode === code) handleAnswersUpdate(Array.from(lr.answers.values()));
+        } else if (type === "request_sync" && role === "host" && roomCode === code && lr.room) {
+          broadcastLocal("room", code, lr.room);
+          lr.players.forEach(p => broadcastLocal("player", code, p));
+        }
+      };
+    }
+
+    // =========================================================================
+    // 2. SVG MASCOTS (LIGHTNING MCQUEEN #95 & FULL-HAIRED BRAIDED ANNA)
+    // =========================================================================
+    function getMcQueenSVG() {
+      return `
+      <svg viewBox="0 0 220 145" class="w-full h-full drop-shadow-[0_10px_18px_rgba(255,42,75,0.45)]" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="mcRed" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ff3b5c"/>
+            <stop offset="55%" stop-color="#dc2626"/>
+            <stop offset="100%" stop-color="#991b1b"/>
+          </linearGradient>
+          <linearGradient id="mcGold" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#fde047"/>
+            <stop offset="100%" stop-color="#f97316"/>
+          </linearGradient>
+        </defs>
+        <!-- Shadow -->
+        <ellipse cx="110" cy="126" rx="88" ry="12" fill="rgba(0,0,0,0.5)"/>
+        <!-- Rear Spoiler -->
+        <path d="M18 52 L38 46 L44 64 L22 66 Z" fill="#b91c1c" stroke="#7f1d1d" stroke-width="2"/>
+        <!-- Main Sleek Body -->
+        <path d="M22 88 C22 66, 48 54, 72 44 C94 34, 134 34, 158 52 C180 58, 200 72, 202 90 C203 104, 194 114, 180 114 L34 114 C24 114, 22 102, 22 88 Z" fill="url(#mcRed)" stroke="#fca5a5" stroke-width="2"/>
+        <!-- Yellow Lightning Bolt Decal -->
+        <path d="M46 86 L92 74 L84 86 L138 78 L90 98 L98 88 Z" fill="url(#mcGold)"/>
+        <!-- Number 95 Badge -->
+        <text x="86" y="106" fill="#fde047" font-family="Outfit, sans-serif" font-weight="900" font-size="22" stroke="#7f1d1d" stroke-width="1">95</text>
+        <!-- Windshield with Expressive Eyes -->
+        <path d="M84 46 C106 39, 136 41, 152 58 L142 71 C124 66, 100 66, 82 70 Z" fill="#f8fafc" stroke="#334155" stroke-width="2.5"/>
+        <ellipse cx="107" cy="56" rx="7.5" ry="9" fill="#0ea5e9"/>
+        <circle cx="108" cy="56" r="4" fill="#0f172a"/>
+        <circle cx="105" cy="53" r="2" fill="#ffffff"/>
+        <ellipse cx="132" cy="57" rx="7.5" ry="9" fill="#0ea5e9"/>
+        <circle cx="133" cy="57" r="4" fill="#0f172a"/>
+        <circle cx="130" cy="54" r="2" fill="#ffffff"/>
+        <!-- Confident Smile Bumper -->
+        <path d="M168 95 Q183 104 195 95" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+        <!-- Headlight -->
+        <ellipse cx="187" cy="79" rx="8" ry="5" fill="#fef08a" stroke="#f59e0b" stroke-width="1.5"/>
+        <!-- Wheels -->
+        <circle cx="62" cy="112" r="18" fill="#1e293b" stroke="#475569" stroke-width="3"/>
+        <circle cx="62" cy="112" r="9" fill="#ef4444"/>
+        <circle cx="62" cy="112" r="3.5" fill="#fef08a"/>
+        <circle cx="160" cy="112" r="18" fill="#1e293b" stroke="#475569" stroke-width="3"/>
+        <circle cx="160" cy="112" r="9" fill="#ef4444"/>
+        <circle cx="160" cy="112" r="3.5" fill="#fef08a"/>
+      </svg>`;
+    }
+
+    function getAnnaSVG() {
+      return `
+      <svg viewBox="0 0 180 180" class="w-full h-full drop-shadow-[0_10px_18px_rgba(0,212,255,0.4)]" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="annaHair" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#c2410c"/>
+            <stop offset="50%" stop-color="#9a3412"/>
+            <stop offset="100%" stop-color="#7c2d12"/>
+          </linearGradient>
+          <linearGradient id="annaCloak" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#db2777"/>
+            <stop offset="100%" stop-color="#831843"/>
+          </linearGradient>
+        </defs>
+        <!-- Back Full Hair Volume -->
+        <path d="M40 72 C34 32, 62 12, 90 12 C118 12, 146 32, 140 72 C142 96, 134 114, 124 120 L56 120 C46 114, 38 96, 40 72 Z" fill="url(#annaHair)"/>
+        <!-- Nordic Magenta Cloak & Teal Dress -->
+        <path d="M36 168 C42 132, 62 122, 90 122 C118 122, 138 132, 144 168 Z" fill="url(#annaCloak)" stroke="#f472b6" stroke-width="2"/>
+        <path d="M68 124 L90 154 L112 124 Z" fill="#0f766e"/>
+        <circle cx="90" cy="130" r="5" fill="#fbbf24" stroke="#fef08a" stroke-width="1.5"/>
+        <!-- Neck -->
+        <rect x="81" y="106" width="18" height="20" rx="8" fill="#fed7aa"/>
+        <!-- Cute Face -->
+        <ellipse cx="90" cy="76" rx="33" ry="36" fill="#ffedd5" stroke="#fdba74" stroke-width="1.5"/>
+        <!-- Rosy Cheeks & Freckles -->
+        <ellipse cx="69" cy="84" rx="6.5" ry="3.8" fill="#fb7185" opacity="0.45"/>
+        <ellipse cx="111" cy="84" rx="6.5" ry="3.8" fill="#fb7185" opacity="0.45"/>
+        <circle cx="72" cy="83" r="1" fill="#c2410c" opacity="0.7"/>
+        <circle cx="76" cy="85" r="1" fill="#c2410c" opacity="0.7"/>
+        <circle cx="104" cy="85" r="1" fill="#c2410c" opacity="0.7"/>
+        <circle cx="108" cy="83" r="1" fill="#c2410c" opacity="0.7"/>
+        <!-- Bright Big Eyes -->
+        <ellipse cx="76" cy="74" rx="6.5" ry="7.5" fill="#ffffff"/>
+        <circle cx="77" cy="74" r="4.5" fill="#0284c7"/>
+        <circle cx="77.5" cy="74" r="2.2" fill="#0f172a"/>
+        <circle cx="75" cy="71.5" r="1.6" fill="#ffffff"/>
+        <ellipse cx="104" cy="74" rx="6.5" ry="7.5" fill="#ffffff"/>
+        <circle cx="103" cy="74" r="4.5" fill="#0284c7"/>
+        <circle cx="102.5" cy="74" r="2.2" fill="#0f172a"/>
+        <circle cx="101" cy="71.5" r="1.6" fill="#ffffff"/>
+        <!-- Eyebrows & Warm Smile -->
+        <path d="M68 64 Q76 60 83 64" fill="none" stroke="#7c2d12" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M97 64 Q104 60 112 64" fill="none" stroke="#7c2d12" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M80 91 Q90 100 100 91" fill="none" stroke="#be123c" stroke-width="2.8" stroke-linecap="round"/>
+        <!-- Lush Front Bangs (Full Hair!) -->
+        <path d="M52 68 C52 34, 72 22, 92 22 C114 22, 128 36, 128 68 C122 54, 112 46, 98 44 C82 44, 68 50, 52 68 Z" fill="url(#annaHair)"/>
+        <path d="M56 54 C68 38, 86 36, 94 46 C80 46, 66 52, 56 62 Z" fill="#ea580c" opacity="0.5"/>
+        <!-- Iconic Thin White Hair Streak -->
+        <path d="M104 28 C114 38, 120 52, 122 68" fill="none" stroke="#f8fafc" stroke-width="4" stroke-linecap="round" opacity="0.92"/>
+        <!-- Left Thick Braid over Shoulder + Ribbon -->
+        <g fill="url(#annaHair)" stroke="#7c2d12" stroke-width="1.2">
+          <ellipse cx="52" cy="104" rx="9" ry="11"/>
+          <ellipse cx="50" cy="120" rx="8.5" ry="10"/>
+          <ellipse cx="53" cy="136" rx="8" ry="9.5"/>
+          <ellipse cx="56" cy="150" rx="6.5" ry="8"/>
+        </g>
+        <path d="M47 153 L64 153 L56 162 Z" fill="#38bdf8"/>
+        <!-- Right Thick Braid over Shoulder + Ribbon -->
+        <g fill="url(#annaHair)" stroke="#7c2d12" stroke-width="1.2">
+          <ellipse cx="128" cy="104" rx="9" ry="11"/>
+          <ellipse cx="130" cy="120" rx="8.5" ry="10"/>
+          <ellipse cx="127" cy="136" rx="8" ry="9.5"/>
+          <ellipse cx="124" cy="150" rx="6.5" ry="8"/>
+        </g>
+        <path d="M116 153 L133 153 L124 162 Z" fill="#38bdf8"/>
+        <!-- Sparkle Snowflake Hairpin -->
+        <circle cx="62" cy="40" r="4" fill="#38bdf8"/>
+        <circle cx="62" cy="40" r="2" fill="#ffffff"/>
+      </svg>`;
+    }
+
+    // =========================================================================
+    // 3. 69-QUESTION RANDOMIZED MEB 8. SINIF DKAB 5. ÜNİTE BANK
+    // =========================================================================
+    const CHOICE_META = [
+      { key: "A", bg: "bg-rose-500/20", border: "border-rose-400/60", badge: "bg-rose-400" },
+      { key: "B", bg: "bg-amber-500/20", border: "border-amber-400/60", badge: "bg-amber-400" },
+      { key: "C", bg: "bg-cyan-500/20", border: "border-cyan-400/60", badge: "bg-cyan-400" },
+      { key: "D", bg: "bg-emerald-500/20", border: "border-emerald-400/60", badge: "bg-emerald-400" }
+    ];
+
+    // STAGE 1 POOL (16 questions — 4 choices)
+    const STAGE1_POOL = [
+      { id: "s1_1", q: "Kur'an-ı Kerim'in Hz. Ebu Bekir Dönemi'nde bir kurul tarafından iki kapak arasında toplanmasıyla aldığı ad nedir?", options: ["Sünnet", "Mushaf", "Kıssa", "Tefsir"], correct: 1 },
+      { id: "s1_2", q: "Hz. Muhammed'in (sav) sahabenin olumlu söz veya davranışlarına müdahale etmeyip onaylamasına ne denir?", options: ["Takrirî Sünnet", "Kavlî Sünnet", "Fiilî Sünnet", "Muamelat"], correct: 0 },
+      { id: "s1_3", q: "\"Şüphesiz o zikri (Kur'an'ı) biz indirdik, biz! Onun koruyucusu da elbette biziz.\" (Hicr, 9) ayeti neyi vurgular?", options: ["23 yılda indiğini", "Kıyamete kadar korunacağını", "Arapça indirildiğini", "Sadece Mekke'de indiğini"], correct: 1 },
+      { id: "s1_4", q: "Kur'an-ı Kerim'de emredilen cuma namazının ne zaman ve nasıl kılınacağını açıklayan ikinci temel kaynak hangisidir?", options: ["Sünnet", "Muamelat", "Tevhit", "Kıssa"], correct: 0 },
+      { id: "s1_5", q: "Hz. Aişe, Hz. Muhammed'in (sav) ahlakını merak edip soran kişiye nasıl cevap vermiştir?", options: ["En sabırlı insandır", "Onun ahlakı Kur'an ahlakıdır", "Ticarette dürüst olandır", "Çok az konuşandır"], correct: 1 },
+      { id: "s1_6", q: "Kur'an-ı Kerim, Hz. Muhammed'e (sav) vahiy yoluyla kaç yılda ve nasıl indirilmiştir?", options: ["10 yılda tek seferde", "23 yılda bölümler hâlinde", "40 yılda taş levhalarla", "12 yılda rüya yoluyla"], correct: 1 },
+      { id: "s1_7", q: "İnen Kur'an ayetlerini Hz. Peygamber'in emriyle yazıya geçiren kişilere ne ad verilir?", options: ["Hafız", "Vahiy kâtibi", "Müfessir", "Hatip"], correct: 1 },
+      { id: "s1_8", q: "Hz. Muhammed'in (sav) bizzat kendi söylediği sözlere ne ad verilir?", options: ["Fiilî Sünnet", "Takrirî Sünnet", "Kavlî Sünnet", "İcmâ"], correct: 2 },
+      { id: "s1_9", q: "Hz. Muhammed'in (sav) namaz kılışı, oruç tutuşu gibi bizzat yaptığı davranışlara ne denir?", options: ["Fiilî Sünnet", "Kavlî Sünnet", "Takrirî Sünnet", "Meal"], correct: 0 },
+      { id: "s1_10", q: "İslam dininin iki temel bilgi kaynağı aşağıdakilerden hangisidir?", options: ["Kur'an-ı Kerim ve Sünnet", "Kıssa ve Muamelat", "Tevhit ve Salih Amel", "Hafızlık ve Mukabele"], correct: 0 },
+      { id: "s1_11", q: "Kur'an-ı Kerim'i baştan sona eksiksiz ezberleyen kişiye ne ad verilir?", options: ["Hatim", "Hafız", "Cüz", "Meal"], correct: 1 },
+      { id: "s1_12", q: "Kur'an-ı Kerim'in baştan sona okunup bitirilmesine ne ad verilir?", options: ["Tecvit", "Tefsir", "Hatim", "Kıraat"], correct: 2 },
+      { id: "s1_13", q: "Kur'an-ı Kerim'in her biri 20 sayfadan oluşan 30 bölümünden her birine ne denir?", options: ["Ayet", "Sure", "Cüz", "Mushaf"], correct: 2 },
+      { id: "s1_14", q: "Bir kişinin Kur'an okuyup diğerlerinin onu mushaftan takip etmesine ne ad verilir?", options: ["Mukabele", "Tefsir", "Kıssa", "Besmele"], correct: 0 },
+      { id: "s1_15", q: "Kur'an ayetlerinin geniş bir şekilde açıklanıp yorumlanmasına ne denir?", options: ["Meal", "Tefsir", "Tecvit", "Kıraat"], correct: 1 },
+      { id: "s1_16", q: "\"Eğer Allah'ı seviyorsanız bana uyun ki Allah da sizi sevsin...\" (Al-i İmran, 31) ayeti neye dikkat çeker?", options: ["Hz. Peygamber'in örnekliğine", "Ticaret kurallarına", "Miras paylaşımına", "Sadece hac ibadetine"], correct: 0 }
+    ];
+
+    // STAGE 2 MAZE POOL (16 questions — 4 choices)
+    const STAGE2_POOL = [
+      { id: "s2_1", q: "Ticaret, evlilik, miras ve borç alıp verme gibi toplumsal ilişkileri düzenleyen Kur'an konusu hangisidir?", options: ["İbadet", "Muamelat (Sosyal Hayat)", "İnanç", "Kıssalar"], correct: 1 },
+      { id: "s2_2", q: "Kur'an'ın hak ile batılı, helal ile haramı, iyi ile kötüyü birbirinden ayıran özelliği hangi ismiyle ifade edilir?", options: ["Furkan", "Kıssa", "Cüz", "Mukabele"], correct: 0 },
+      { id: "s2_3", q: "\"Ben insanları ve cinleri ancak bana ibadet etmeleri için yarattım.\" (Zariyat, 56) ayeti hangi ana konuyla ilgilidir?", options: ["Sosyal Hayat", "Kıssalar", "İbadet", "Ahlak"], correct: 2 },
+      { id: "s2_4", q: "Kur'an'ın fert, aile ve toplum hayatıyla ilgili temel kurallar getirerek insanlara yol gösteren rehber ismi hangisidir?", options: ["Hâdi", "Hafız", "Hatim", "Mushaf"], correct: 0 },
+      { id: "s2_5", q: "Kur'an-ı Kerim'de geçmiş peygamberler ve milletlerle ilgili ibretlik tarihî olaylara ne ad verilir?", options: ["Hatim", "Kıssa", "Tefsir", "Muamelat"], correct: 1 },
+      { id: "s2_6", q: "\"Biz insana anne babasına iyi davranmayı emrettik...\" (Ahkaf, 15) ayeti Kur'an'ın hangi ana konusuyla ilgilidir?", options: ["Ahlak", "Kıssalar", "İnanç", "İbadet"], correct: 0 },
+      { id: "s2_7", q: "\"Ölçtüğünüzde ölçmeyi tam yapın, doğru terazi ile tartın...\" (İsra, 35) ayeti hangi ana konuya örnektir?", options: ["İnanç", "Kıssalar", "Sosyal Hayat (Muamelat)", "İbadet"], correct: 2 },
+      { id: "s2_8", q: "Kur'an'ın yanlışla doğruyu birbirinden ayırt ederek açıklayan anlamındaki ismi hangisidir?", options: ["Beyan", "Cüz", "Sünnet", "Meal"], correct: 0 },
+      { id: "s2_9", q: "Kur'an'ın insanlara öğüt veren, hatırlatmalarda bulunan anlamındaki ismi aşağıdakilerden hangisidir?", options: ["Furkan", "Zikr", "Hâdi", "Mushaf"], correct: 1 },
+      { id: "s2_10", q: "Aşağıdakilerden hangisi Kur'an-ı Kerim'in 5 ana konusundan biri DEĞİLDİR?", options: ["İnanç", "İbadet", "Coğrafya", "Kıssalar"], correct: 2 },
+      { id: "s2_11", q: "Allah'ın rızasını kazanmak niyetiyle yapılan her türlü güzel iş ve davranışa ne ad verilir?", options: ["Salih amel", "Kıssa", "Tefsir", "Gayb"], correct: 0 },
+      { id: "s2_12", q: "Samimi bir şekilde tövbenin affedilmeye vesile olacağını öğreten kıssa hangisidir?", options: ["Hz. Âdem Kıssası", "Ashabıfil Kıssası", "İki Bahçe Sahibi", "Hz. Lut Kıssası"], correct: 0 },
+      { id: "s2_13", q: "Başına gelen türlü hastalık ve musibetlere sabretmeyi öğreten kıssa hangisidir?", options: ["Hz. Yusuf Kıssası", "Hz. Eyyüb Kıssası", "Hz. Musa Kıssası", "Hz. Yunus Kıssası"], correct: 1 },
+      { id: "s2_14", q: "En zor şartlarda bile haktan dönmemeyi, batıla boyun eğmemeyi ve tevekkülü öğreten kıssa hangisidir?", options: ["Ashabıkehf Kıssası", "Habil ile Kabil", "İki Bahçe Sahibi", "Hz. Süleyman"], correct: 0 },
+      { id: "s2_15", q: "Zenginliğin insanı inkâra sevk etmemesi gerektiğini, her şeyin gerçek sahibinin Allah olduğunu öğreten kıssa hangisidir?", options: ["Hz. Yakub Kıssası", "İki Bahçe Sahibi Kıssası", "Hz. İsmail Kıssası", "Hz. Nuh Kıssası"], correct: 1 },
+      { id: "s2_16", q: "\"Yine onlar ki emanetlerine ve verdikleri sözlere riayet ederler.\" (Müminun, 8) ayeti hangi ana konudur?", options: ["Ahlak", "İbadet", "İnanç", "Kıssalar"], correct: 0 }
+    ];
+
+    // STAGE 2 RECOVERY POOL (10 questions — Dead End Escape)
+    const STAGE2_RECOVERY_POOL = [
+      { id: "r_1", q: "TELAFİ: Allah'ı (cc) zatında, sıfatlarında ve fiillerinde birlemeye, O'na şirk koşmamaya ne denir?", options: ["Tevhit", "Salih amel", "Takrir", "Muamelat"], correct: 0 },
+      { id: "r_2", q: "TELAFİ: İlahi emirler karşısında nasıl teslim olunduğunu ve tevekkülü öğreten kıssa hangisidir?", options: ["Hz. İsmail Kıssası", "Ashabıfil", "Habil ile Kabil", "Hz. Lut"], correct: 0 },
+      { id: "r_3", q: "TELAFİ: Allah'ın (cc) dilerse sevdiği kulunu düşmanının yanında büyütüp koruyacağını öğreten kıssa hangisidir?", options: ["Hz. Musa Kıssası", "Hz. Yunus", "Hz. Eyyüb", "Hz. Âdem"], correct: 0 },
+      { id: "r_4", q: "TELAFİ: Yaşadığı ağır imtihana rağmen Allah'ın rahmetinden ümit kesmemeyi öğreten kıssa hangisidir?", options: ["Hz. Yakub Kıssası", "Ashabıfil", "Hz. Lut", "İki Bahçe Sahibi"], correct: 0 },
+      { id: "r_5", q: "TELAFİ: Hataların farkına varıp tövbe etmenin güzel sonuçlar vereceğini öğreten kıssa hangisidir?", options: ["Hz. Yunus Kıssası", "Ashabıkehf", "Hz. Davud", "Habil ile Kabil"], correct: 0 },
+      { id: "r_6", q: "TELAFİ: Allah'a samimiyetle bağlanmanın güzel sonuçlarını, iffeti ve dürüstlüğü öğreten kıssa hangisidir?", options: ["Hz. Yusuf Kıssası", "Hz. Lut", "Ashabıfil", "Hz. Nuh"], correct: 0 },
+      { id: "r_7", q: "TELAFİ: Servet, güç ve iktidarın kölesi olmadan iyi bir hükümdar olunabileceğini öğreten kıssa hangisidir?", options: ["Hz. Davud ve Hz. Süleyman", "Hz. Eyyüb", "Hz. Âdem", "Hz. Yakub"], correct: 0 },
+      { id: "r_8", q: "TELAFİ: Allah'ın (cc) dinine tuzak kuranları nasıl cezalandırdığını öğreten kıssa hangisidir?", options: ["Ashabıfil Kıssası", "Hz. İsmail", "Hz. Musa", "Hz. Yusuf"], correct: 0 },
+      { id: "r_9", q: "TELAFİ: Deniz fenerinin gemilere yol göstermesi gibi Kur'an'ın en temel özelliği nedir?", options: ["İnsanlara yol göstermesi", "Sadece tarih anlatması", "Tek bir topluma inmesi", "Değiştirilebilir olması"], correct: 0 },
+      { id: "r_10", q: "TELAFİ: Kur'an'ın görülmeyen âlem (melekler, ahiret vb.) hakkında bilgi vermesi hangi kavramla anılır?", options: ["Gayb", "Mushaf", "Cüz", "Tecvit"], correct: 0 }
+    ];
+
+    // STAGE 3 PENALTY DUEL POOL (12 crisp 4-choice questions)
+    const STAGE_PENALTY_POOL = [
+      { id: "p_1", q: "Kur'an-ı Kerim'in sözlük anlamları arasında aşağıdakilerden hangisi YER ALIR?", options: ["Toplamak, okumak", "Sadece yazmak", "Gizlemek, saklamak", "Yolculuk etmek"], correct: 0 },
+      { id: "p_2", q: "Hz. Nuh (as) kavmini tevhit inancına davet ederken hangi yöntemi izlemiştir?", options: ["Sadece zenginlere gitmiştir", "Gece gündüz, gizli ve açık davet etmiştir", "Sadece bir yıl uğraşmıştır", "Karşılık beklemiştir"], correct: 1 },
+      { id: "p_3", q: "Hz. Nuh'un (as) kavmi peygamberliğini inkâr etmek için aşağıdakilerden hangisini bahane etmiştir?", options: ["Peygamberin bir melek olması gerektiğini", "Çok hızlı konuştuğunu", "Gemi yapmasını bilmediğini", "Uzak bir şehirden geldiğini"], correct: 0 },
+      { id: "p_4", q: "Kur'an-ı Kerim ayetlerinin başka bir dile yaklaşık anlamıyla çevrilmesine ne ad verilir?", options: ["Tefsir", "Meal", "Tecvit", "Mukabele"], correct: 1 },
+      { id: "p_5", q: "Hz. Nuh (as) tufan başlamadan önce gemiye kimlerle birlikte binmiştir?", options: ["Sadece kendi ailesiyle", "İman edenler ve hayvanlardan birer çiftle", "Kavminin ileri gelenleriyle", "Tek başına"], correct: 1 },
+      { id: "p_6", q: "\"İzin almadan ve selam vermeden başkalarının evlerine girmeyin.\" (Nur, 27) ayeti hangi ana konuyla ilgilidir?", options: ["Ahlak", "Kıssalar", "İnanç", "İbadet"], correct: 0 },
+      { id: "p_7", q: "\"Ey iman edenler! Allah'a karşı gelmekten sakınmanız için oruç size de farz kılındı.\" (Bakara, 183) ayeti hangi ana konudur?", options: ["Sosyal Hayat", "İbadet", "Kıssalar", "Muamelat"], correct: 1 },
+      { id: "p_8", q: "Karı kocanın arasının açılmasından endişe edildiğinde iki aileden hakem gönderilmesini öğütleyen ayet (Nisa, 35) hangi konudur?", options: ["Muamelat (Sosyal Hayat)", "Kıssalar", "İnanç", "İbadet"], correct: 0 },
+      { id: "p_9", q: "\"O hâlde Rabbin için namaz kıl, kurban kes.\" (Kevser, 2) ayeti Kur'an'ın hangi ana konusuna örnektir?", options: ["İbadet", "Kıssalar", "Muamelat", "İnanç"], correct: 0 },
+      { id: "p_10", q: "Kur'an-ı Kerim'de \"Bu, kendisinde şüphe olmayan kitaptır...\" (Bakara, 2) ayeti Kur'an'ın hangi özelliğini vurgular?", options: ["Yol gösterici ve güvenilir olmasını", "Sadece kıssalardan oluşmasını", "Yalnızca Araplara indiğini", "Şiir şeklinde yazıldığını"], correct: 0 },
+      { id: "p_11", q: "Hz. Peygamber'in (sav) sünneti tarih boyunca hangi kitaplarla kayıt altına alınmıştır?", options: ["Hadis kitaplarıyla", "Sözlüklerle", "Şiir divanlarıyla", "Coğrafya kitaplarıyla"], correct: 0 },
+      { id: "p_12", q: "Kamer suresi 15. ayette Nuh Tufanı'nın insanlık için ne olarak bırakıldığı bildirilir?", options: ["Bir ibret olarak", "Bir sır olarak", "Bir masal olarak", "Bir ceza kanunu olarak"], correct: 0 }
+    ];
+
+    // STAGE 4 TYPED FINAL POOL (15 crisp 1-2 word answers, no choices!)
+    const STAGE3_POOL = [
+      { id: "s3_1", q: "Kur'an-ı Kerim'de insanlığın ikinci atası kabul edilen ve kavminin arasında 950 yıl kalan peygamber kimdir?", displayAnswer: "Hz. Nuh", accepted: ["hznuh", "nuh", "nuhpeygamber", "nuhas"], maskHint: "_ _ . _ _ _ (5 harf)", firstLetterHint: "'N' harfi ile başlar (Hz. N...)" },
+      { id: "s3_2", q: "Günlerce süren tufan sonrasında Hz. Nuh (as) ve inananları taşıyan gemi hangi dağa oturmuştur?", displayAnswer: "Cudi", accepted: ["cudi", "cudidagi", "cudidag"], maskHint: "_ _ _ _ (4 harf)", firstLetterHint: "'C' harfi ile başlar" },
+      { id: "s3_3", q: "Kur'an-ı Kerim'in iki kapak arasında toplanarak kitap hâline getirilmiş şekline ne ad verilir?", displayAnswer: "Mushaf", accepted: ["mushaf"], maskHint: "_ _ _ _ _ _ (6 harf)", firstLetterHint: "'M' harfi ile başlar" },
+      { id: "s3_4", q: "Kur'an-ı Kerim'in hak ile batılı, doğru ile yanlışı birbirinden ayıran anlamındaki ismi nedir?", displayAnswer: "Furkan", accepted: ["furkan", "elfurkan"], maskHint: "_ _ _ _ _ _ (6 harf)", firstLetterHint: "'F' harfi ile başlar" },
+      { id: "s3_5", q: "Hz. Muhammed'in (sav) sözleri, davranışları ve onayladığı işlerin tamamına ne ad verilir?", displayAnswer: "Sünnet", accepted: ["sunnet"], maskHint: "_ _ _ _ _ _ (6 harf)", firstLetterHint: "'S' harfi ile başlar" },
+      { id: "s3_6", q: "İslam'ın ibadetler dışında kalan ticaret, miras, evlilik gibi toplumsal ilişkileri düzenleyen hükümlerine ne denir?", displayAnswer: "Muamelat", accepted: ["muamelat"], maskHint: "_ _ _ _ _ _ _ _ (8 harf)", firstLetterHint: "'M' harfi ile başlar" },
+      { id: "s3_7", q: "Allah'ı (cc) zatında, sıfatlarında ve fiillerinde birlemeye, O'na şirk koşmamaya ne ad verilir?", displayAnswer: "Tevhit", accepted: ["tevhit", "tevhid"], maskHint: "_ _ _ _ _ _ (6 harf)", firstLetterHint: "'T' harfi ile başlar" },
+      { id: "s3_8", q: "Kur'an-ı Kerim'de geçmiş peygamberler ve milletlerle ilgili ibretlik tarihî olaylara ne denir?", displayAnswer: "Kıssa", accepted: ["kissa", "kissalar"], maskHint: "_ _ _ _ _ (5 harf)", firstLetterHint: "'K' harfi ile başlar" },
+      { id: "s3_9", q: "Kur'an-ı Kerim'i baştan sona ezberleyen kişiye ne ad verilir?", displayAnswer: "Hafız", accepted: ["hafiz"], maskHint: "_ _ _ _ _ (5 harf)", firstLetterHint: "'H' harfi ile başlar" },
+      { id: "s3_10", q: "Kur'an-ı Kerim'in insanlara yol gösteren, rehber olan anlamındaki ismi nedir?", displayAnswer: "Hâdi", accepted: ["hadi", "elhadi"], maskHint: "_ _ _ _ (4 harf)", firstLetterHint: "'H' harfi ile başlar" },
+      { id: "s3_11", q: "Kur'an-ı Kerim'in yanlışla doğruyu ayırt ederek açıklayan anlamındaki ismi nedir?", displayAnswer: "Beyan", accepted: ["beyan", "elbeyan"], maskHint: "_ _ _ _ _ (5 harf)", firstLetterHint: "'B' harfi ile başlar" },
+      { id: "s3_12", q: "Kur'an-ı Kerim'in öğüt veren ve hatırlatmalarda bulunan anlamındaki ismi nedir?", displayAnswer: "Zikr", accepted: ["zikr", "zikir", "ezzikr"], maskHint: "_ _ _ _ (4 harf)", firstLetterHint: "'Z' harfi ile başlar" },
+      { id: "s3_13", q: "Hz. Nuh (as) kavminin alaylarına rağmen Allah'ın emriyle karada ne inşa etmiştir?", displayAnswer: "Gemi", accepted: ["gemi", "nuhungemisi"], maskHint: "_ _ _ _ (4 harf)", firstLetterHint: "'G' harfi ile başlar" },
+      { id: "s3_14", q: "Hz. Nuh'un (as) kınama ve alaylara aldırış etmeden 950 yıl gösterdiği en belirgin erdem nedir?", displayAnswer: "Sabır", accepted: ["sabir", "sabretmek"], maskHint: "_ _ _ _ _ (5 harf)", firstLetterHint: "'S' harfi ile başlar" },
+      { id: "s3_15", q: "Kur'an-ı Kerim'i kurallarına uygun ve güzel okuma ilmine ne ad verilir?", displayAnswer: "Tecvit", accepted: ["tecvit", "tecvid"], maskHint: "_ _ _ _ _ _ (6 harf)", firstLetterHint: "'T' harfi ile başlar" }
+    ];
+
+    const usedQuestionIds = new Set();
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function pickRandomQuestions(pool, count) {
+      let fresh = pool.filter(q => !usedQuestionIds.has(q.id));
+      if (fresh.length < count) {
+        pool.forEach(q => usedQuestionIds.delete(q.id));
+        fresh = [...pool];
+      }
+      const picked = shuffleArray(fresh).slice(0, count);
+      picked.forEach(q => usedQuestionIds.add(q.id));
+      return picked;
+    }
+
+    let activeS1 = STAGE1_POOL.slice(0, 5);
+    let activeS2 = STAGE2_POOL.slice(0, 5);
+    let activeS2Rec = STAGE2_RECOVERY_POOL.slice(0, 5);
+    let activePenalty = STAGE_PENALTY_POOL.slice(0, 4);
+    let activeS3 = STAGE3_POOL.slice(0, 5).map((q, i) => ({ ...q, isBoss: i === 4 }));
+
+    function hydrateQuestionsFromRoom(rState) {
+      if (rState?.s1Ids) activeS1 = rState.s1Ids.map(id => STAGE1_POOL.find(q => q.id === id) || STAGE1_POOL[0]);
+      if (rState?.s2Ids) activeS2 = rState.s2Ids.map(id => STAGE2_POOL.find(q => q.id === id) || STAGE2_POOL[0]);
+      if (rState?.s2RecIds) activeS2Rec = rState.s2RecIds.map(id => STAGE2_RECOVERY_POOL.find(q => q.id === id) || STAGE2_RECOVERY_POOL[0]);
+      if (rState?.penaltyIds) activePenalty = rState.penaltyIds.map(id => STAGE_PENALTY_POOL.find(q => q.id === id) || STAGE_PENALTY_POOL[0]);
+      if (rState?.s3Ids) activeS3 = rState.s3Ids.map((id, i) => ({ ...(STAGE3_POOL.find(q => q.id === id) || STAGE3_POOL[0]), isBoss: i === 4 }));
+    }
+
+    function normalizeTr(str) {
+      return (str || "")
+        .toLowerCase()
+        .replace(/ı/g, "i").replace(/İ/g, "i").replace(/ğ/g, "g").replace(/ü/g, "u")
+        .replace(/ş/g, "s").replace(/ö/g, "o").replace(/ç/g, "c").replace(/â/g, "a")
+        .replace(/[^a-z0-9]/g, "");
+    }
+
+    function checkTypedAnswer(input, qObj) {
+      const norm = normalizeTr(input);
+      if (!norm) return false;
+      return qObj.accepted.some(acc => norm === acc || (norm.length >= 4 && acc.includes(norm)));
+    }
+
+    // =========================================================================
+    // 4. WEB AUDIO SOUND EFFECTS (ZERO EXTERNAL AUDIO FILES)
+    // =========================================================================
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function playSound(type) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const tone = (f1, f2, dur, wave = "sine", vol = 0.12, delay = 0) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = wave;
+          osc.frequency.setValueAtTime(f1, now + delay);
+          if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), now + delay + dur);
+          gain.gain.setValueAtTime(vol, now + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now + delay); osc.stop(now + delay + dur);
+        };
+        if (type === "click") tone(620, 740, 0.06, "triangle", 0.08);
+        else if (type === "star") tone(880, 1320, 0.1, "sine", 0.1);
+        else if (type === "correct") { tone(523, 659, 0.12, "triangle", 0.12, 0); tone(659, 1046, 0.2, "triangle", 0.14, 0.1); }
+        else if (type === "wrong") { tone(240, 140, 0.22, "sawtooth", 0.1, 0); }
+        else if (type === "shoot") tone(540, 220, 0.09, "triangle", 0.1);
+        else if (type === "bounce") tone(340, 500, 0.12, "sine", 0.1);
+        else if (type === "whistle") { tone(2400, 2650, 0.14, "sine", 0.11, 0); tone(2650, 2200, 0.16, "sine", 0.1, 0.12); }
+        else if (type === "kick") tone(160, 55, 0.14, "triangle", 0.18, 0);
+        else if (type === "goal") [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, f, 0.22, "triangle", 0.14, i * 0.08));
+        else if (type === "victory") [523, 659, 784, 1046].forEach((f, i) => tone(f, f, 0.32, "triangle", 0.15, i * 0.11));
+      } catch (e) {}
+    }
+
+    window.toggleSound = () => {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById("sound-btn");
+      if (btn) btn.textContent = soundEnabled ? "🔊 Ses Açık" : "🔇 Sessiz";
+    };
+
+    // =========================================================================
+    // 5. GLOBAL APP STATE & UI HELPERS
+    // =========================================================================
+    let role = null; // "host" | "play"
+    let roomCode = null;
+    let roomState = null;
+    let playersList = [];
+    let answersList = [];
+    let myPlayerId = null;
+    let myPlayerName = "";
+    let myTeam = null; // "boys" | "girls"
+    let selectedJoinTeam = null;
+
+    let hostTimerId = null;
+    let playTimerId = null;
+    let activeCanvasCleanup = null;
+    let demoCleanup = null;
+    let unsubs = [];
+    let botTimers = [];
+    let lastRenderedKey = "";
+
+    function showToast(msg, icon = "✨") {
+      const box = document.getElementById("toast-box");
+      document.getElementById("toast-msg").textContent = msg;
+      document.getElementById("toast-icon").textContent = icon;
+      box.classList.remove("opacity-0");
+      box.classList.add("opacity-100");
+      clearTimeout(window._toastTid);
+      window._toastTid = setTimeout(() => {
+        box.classList.remove("opacity-100");
+        box.classList.add("opacity-0");
+      }, 2800);
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+      const el = document.getElementById(id);
+      if (el) el.classList.add("active");
+    }
+
+    function cleanupRuntime() {
+      clearInterval(hostTimerId); hostTimerId = null;
+      clearInterval(playTimerId); playTimerId = null;
+      clearBotTimers();
+      if (activeCanvasCleanup) { activeCanvasCleanup(); activeCanvasCleanup = null; }
+      if (demoCleanup) { demoCleanup(); demoCleanup = null; }
+    }
+
+    function clearBotTimers() {
+      botTimers.forEach(t => clearTimeout(t));
+      botTimers = [];
+    }
+
+    function detachListeners() {
+      unsubs.forEach(u => { try { u(); } catch (e) {} });
+      unsubs = [];
+    }
+
+    window.goHome = () => {
+      playSound("click");
+      cleanupRuntime();
+      detachListeners();
+      role = null; roomCode = null; roomState = null; lastRenderedKey = "";
+      showScreen("screen-home");
+    };
+
+    window.openJoinScreen = () => {
+      playSound("click");
+      showScreen("screen-join");
+    };
+
+    window.selectJoinTeam = (team) => {
+      playSound("click");
+      selectedJoinTeam = team;
+      const b = document.getElementById("pick-boys");
+      const g = document.getElementById("pick-girls");
+      b.classList.toggle("opacity-100", team === "boys");
+      b.classList.toggle("opacity-60", team !== "boys");
+      b.classList.toggle("ring-2", team === "boys");
+      b.classList.toggle("ring-[#ffbe0b]", team === "boys");
+      g.classList.toggle("opacity-100", team === "girls");
+      g.classList.toggle("opacity-60", team !== "girls");
+      g.classList.toggle("ring-2", team === "girls");
+      g.classList.toggle("ring-[#00d4ff]", team === "girls");
+    };
+
+    function copyTextSafe(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast("Bağlantı kopyalandı!", "📋"); }
+      catch (e) { showToast("Kopyalama başarısız, linki manuel seçin.", "⚠️"); }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // 6. SCORE CALCULATION (FAIR AVERAGES + TEAM STAGES)
+    // =========================================================================
+    function computeScores() {
+      const boys = playersList.filter(p => p.team === "boys");
+      const girls = playersList.filter(p => p.team === "girls");
+      const avg = (arr, field) => arr.length ? Math.round(arr.reduce((s, p) => s + (p[field] || 0), 0) / arr.length) : 0;
+
+      const boysS1Avg = avg(boys, "stage1Score");
+      const girlsS1Avg = avg(girls, "stage1Score");
+      const boysS3Avg = avg(boys, "stage3Score");
+      const girlsS3Avg = avg(girls, "stage3Score");
+      const boysMaze = roomState?.boysMazeScore || 0;
+      const girlsMaze = roomState?.girlsMazeScore || 0;
+      const boysPenaltyNet = roomState?.boysPenaltyScore || 0;
+      const girlsPenaltyNet = roomState?.girlsPenaltyScore || 0;
+      const boysPenaltyPts = boysPenaltyNet * 100;
+      const girlsPenaltyPts = girlsPenaltyNet * 100;
+
+      return {
+        boysCount: boys.length, girlsCount: girls.length,
+        boysS1Avg, girlsS1Avg, boysMaze, girlsMaze,
+        boysPenaltyNet, girlsPenaltyNet, boysPenaltyPts, girlsPenaltyPts,
+        boysS3Avg, girlsS3Avg,
+        boysTotal: boysS1Avg + boysMaze + boysPenaltyPts + boysS3Avg,
+        girlsTotal: girlsS1Avg + girlsMaze + girlsPenaltyPts + girlsS3Avg
+      };
+    }
+
+    // =========================================================================
+    // 7. ROOM CREATION, JOINING & LIVE SUBSCRIPTIONS
+    // =========================================================================
+    window.createHostRoom = async () => {
+      playSound("click");
+      cleanupRuntime();
+      detachListeners();
+      role = "host";
+      roomCode = String(Math.floor(1000 + Math.random() * 9000));
+      playersList = [];
+      answersList = [];
+      lastRenderedKey = "";
+
+      const s1Ids = pickRandomQuestions(STAGE1_POOL, 5).map(q => q.id);
+      const s2Ids = pickRandomQuestions(STAGE2_POOL, 5).map(q => q.id);
+      const s2RecIds = pickRandomQuestions(STAGE2_RECOVERY_POOL, 5).map(q => q.id);
+      const penaltyIds = pickRandomQuestions(STAGE_PENALTY_POOL, 4).map(q => q.id);
+      const s3Ids = pickRandomQuestions(STAGE3_POOL, 5).map(q => q.id);
+
+      const initData = {
+        code: roomCode,
+        status: "lobby",
+        s1Ids, s2Ids, s2RecIds, penaltyIds, s3Ids,
+        qIndex: 0, recoveryIndex: 0, roundId: "lobby", roundEndsAt: 0,
+        boysMazePos: 0, girlsMazePos: 0,
+        boysInDeadEnd: false, girlsInDeadEnd: false,
+        boysMazeScore: 0, girlsMazeScore: 0,
+        boysPenaltyScore: 0, girlsPenaltyScore: 0,
+        lastRoundSummary: null,
+        createdAt: Date.now()
+      };
+
+      document.getElementById("host-room-code").textContent = roomCode;
+      showScreen("screen-host");
+      subscribeToRoom(roomCode);
+      try {
+        await withTimeout(dbSetRoom(roomCode, initData), 10000, "Oda Firebase'e yazılamadı");
+        showToast(`Oda ${roomCode} kuruldu!`, "🎉");
+      } catch (err) {
+        showErr((err.code ? err.code + " — " : "") + (err.message || err));
+      }
+    };
+
+    window.submitPlayerJoin = async () => {
+      const code = (document.getElementById("join-code").value || "").trim();
+      const name = (document.getElementById("join-name").value || "").trim();
+      if (code.length !== 4) return showToast("Lütfen 4 haneli oda kodunu gir!", "⚠️");
+      if (!name) return showToast("Lütfen adını yaz!", "⚠️");
+      if (!selectedJoinTeam) return showToast("Lütfen ERKEKLER veya KIZLAR takımını seç!", "⚠️");
+
+      playSound("click");
+      cleanupRuntime();
+      detachListeners();
+      role = "play";
+      roomCode = code;
+      myPlayerName = name;
+      myTeam = selectedJoinTeam;
+      myPlayerId = "p_" + Math.random().toString(36).slice(2, 9);
+      lastRenderedKey = "";
+
+      const pill = document.getElementById("play-team-pill");
+      pill.textContent = myTeam === "boys" ? "🏎️ ERKEKLER" : "❄️ KIZLAR";
+      pill.className = `px-2.5 py-0.5 rounded-lg text-[11px] font-black ${myTeam === "boys" ? "bg-[#ff2a4b]/30 text-[#ffbe0b] border border-[#ff2a4b]" : "bg-[#00d4ff]/30 text-[#00d4ff] border border-[#00d4ff]"}`;
+      document.getElementById("play-player-name").textContent = myPlayerName;
+
+      showScreen("screen-play");
+      try {
+        await withTimeout(dbSetPlayer(roomCode, myPlayerId, {
+          id: myPlayerId, name: myPlayerName, team: myTeam,
+          stage1Score: 0, stage3Score: 0, isBot: false, joinedAt: Date.now()
+        }), 10000, "Katılım Firebase'e yazılamadı");
+      } catch (err) {
+        showErr((err.code ? err.code + " — " : "") + (err.message || err));
+      }
+      subscribeToRoom(roomCode);
+      if (!useFirebase) broadcastLocal("request_sync", roomCode, {});
+      showToast(`${myPlayerName} olarak katıldın!`, "🚀");
+    };
+
+    function subscribeToRoom(code) {
+      if (useFirebase && currentUser) {
+        const rRef = fbMods.doc(db, "artifacts", appId, "public", "data", "rooms", code);
+        const pCol = fbMods.collection(db, "artifacts", appId, "public", "data", `room_${code}_players`);
+        const aCol = fbMods.collection(db, "artifacts", appId, "public", "data", `room_${code}_answers`);
+
+        unsubs.push(fbMods.onSnapshot(rRef, snap => {
+          if (snap.exists()) handleRoomUpdate(snap.data());
+        }, err => { console.warn("Room listen err:", err); showErr("Room dinleme hatası: " + (err.code||"") + " " + (err.message||err)); }));
+
+        unsubs.push(fbMods.onSnapshot(pCol, snap => {
+          const list = [];
+          snap.forEach(d => list.push(d.data()));
+          handlePlayersUpdate(list);
+        }, err => { console.warn("Players listen err:", err); showErr("Players dinleme hatası: " + (err.code||"") + " " + (err.message||err)); }));
+
+        unsubs.push(fbMods.onSnapshot(aCol, snap => {
+          const list = [];
+          snap.forEach(d => list.push(d.data()));
+          handleAnswersUpdate(list);
+        }, err => { console.warn("Answers listen err:", err); showErr("Answers dinleme hatası: " + (err.code||"") + " " + (err.message||err)); }));
+      } else {
+        const lr = ensureLocalRoom(code);
+        if (lr.room) handleRoomUpdate(lr.room);
+        handlePlayersUpdate(Array.from(lr.players.values()));
+        handleAnswersUpdate(Array.from(lr.answers.values()));
+      }
+    }
+
+    function handleRoomUpdate(data) {
+      try { handleRoomUpdateInner(data); } catch (e) { showErr("Ekran çizilemedi: " + (e.message || e) + "\n" + (e.stack || "").split("\n").slice(0,3).join("\n")); }
+    }
+    function handleRoomUpdateInner(data) {
+      roomState = data;
+      hydrateQuestionsFromRoom(roomState);
+      const key = `${roomState.status}_${roomState.roundId}_${roomState.qIndex}_${roomState.recoveryIndex}`;
+      if (key !== lastRenderedKey) {
+        lastRenderedKey = key;
+        cleanupRuntime();
+        if (role === "host") renderHostScreen();
+        else if (role === "play") renderPlayScreen();
+      }
+    }
+
+    function handlePlayersUpdate(list) {
+      playersList = list;
+      if (role === "host") {
+        if (roomState?.status === "lobby") renderHostLobbyPlayers();
+        else updateHostLiveMetrics();
+      } else if (role === "play") {
+        const me = playersList.find(p => p.id === myPlayerId);
+        if (me) {
+          const el = document.getElementById("play-my-score");
+          if (el) el.textContent = (me.stage1Score || 0) + (me.stage3Score || 0);
+        }
+      }
+    }
+
+    function handleAnswersUpdate(list) {
+      answersList = list;
+      if (role === "host") updateHostLiveMetrics();
+    }
+
+    // =========================================================================
+    // 8. BOT SIMULATOR (SINGLE-PC TESTING)
+    // =========================================================================
+    const BOT_BOYS = ["Kerem", "Yusuf", "Emir", "Arda", "Berat", "Mert"];
+    const BOT_GIRLS = ["Zeynep", "Elif", "Defne", "Ecrin", "Azra", "Nehir"];
+
+    window.addTestBots = async () => {
+      playSound("click");
+      const bCount = playersList.filter(p => p.team === "boys").length;
+      const gCount = playersList.filter(p => p.team === "girls").length;
+      const bName = BOT_BOYS[bCount % BOT_BOYS.length] + " (Bot)";
+      const gName = BOT_GIRLS[gCount % BOT_GIRLS.length] + " (Bot)";
+      const bId = "bot_b_" + Math.random().toString(36).slice(2, 7);
+      const gId = "bot_g_" + Math.random().toString(36).slice(2, 7);
+      await dbSetPlayer(roomCode, bId, { id: bId, name: bName, team: "boys", stage1Score: 0, stage3Score: 0, isBot: true, joinedAt: Date.now() });
+      await dbSetPlayer(roomCode, gId, { id: gId, name: gName, team: "girls", stage1Score: 0, stage3Score: 0, isBot: true, joinedAt: Date.now() });
+      showToast("1 Erkek + 1 Kız test botu eklendi!", "🤖");
+    };
+
+    function scheduleBotActions(mode, roundId, correctIdx, isBoss = false) {
+      clearBotTimers();
+      const bots = playersList.filter(p => p.isBot);
+      bots.forEach(bot => {
+        const delay = 1800 + Math.random() * 5500;
+        const tid = setTimeout(async () => {
+          if (!roomState || roomState.roundId !== roundId) return;
+          if (mode === "stage1") {
+            const ok = Math.random() < 0.72;
+            const pts = ok ? 100 + Math.floor(Math.random() * 3) * 15 : 15;
+            await dbSetAnswer(roomCode, `${roundId}_${bot.id}`, { roundId, playerId: bot.id, playerName: bot.name, team: bot.team, isCorrect: ok, points: pts, ts: Date.now() });
+            await dbSetPlayer(roomCode, bot.id, { stage1Score: (bot.stage1Score || 0) + pts });
+          } else if (mode === "stage2" || mode === "stage2_recovery") {
+            const ok = Math.random() < 0.68;
+            const choice = ok ? correctIdx : (correctIdx + 1 + Math.floor(Math.random() * 3)) % 4;
+            await dbSetAnswer(roomCode, `${roundId}_${bot.id}`, { roundId, playerId: bot.id, playerName: bot.name, team: bot.team, choice, ts: Date.now() });
+          } else if (mode === "penalty") {
+            const ok = Math.random() < 0.62;
+            const choice = ok ? correctIdx : (correctIdx + 1 + Math.floor(Math.random() * 3)) % 4;
+            const corner = Math.floor(Math.random() * 3);
+            await dbSetAnswer(roomCode, `${roundId}_${bot.id}`, { roundId, playerId: bot.id, playerName: bot.name, team: bot.team, choice, corner, ts: Date.now() });
+          } else if (mode === "stage3") {
+            const ok = Math.random() < 0.65;
+            const mult = isBoss ? 2 : 1;
+            const pts = ok ? (100 + Math.floor(Math.random() * 20)) * mult : 0;
+            await dbSetAnswer(roomCode, `${roundId}_${bot.id}`, { roundId, playerId: bot.id, playerName: bot.name, team: bot.team, isCorrect: ok, points: pts, ts: Date.now() });
+            await dbSetPlayer(roomCode, bot.id, { stage3Score: (bot.stage3Score || 0) + pts });
+          }
+        }, delay);
+        botTimers.push(tid);
+      });
+    }
+
+    // =========================================================================
+    // 9. HOST CONTROLLER & SCREENS
+    // =========================================================================
+    function startHostCountdown(onZero) {
+      clearInterval(hostTimerId);
+      const tick = () => {
+        const el = document.getElementById("host-timer");
+        if (!el || !roomState) return;
+        const left = Math.max(0, Math.ceil((roomState.roundEndsAt - Date.now()) / 1000));
+        el.textContent = left;
+        if (left <= 0) {
+          clearInterval(hostTimerId);
+          if (onZero) onZero();
+        }
+      };
+      tick();
+      hostTimerId = setInterval(tick, 300);
+    }
+
+    window.hostGo = async (status) => {
+      playSound("click");
+      await dbUpdateRoom(roomCode, { status, roundId: status + "_" + Date.now() });
+    };
+
+    window.hostStartStage1Question = async (idx) => {
+      playSound("click");
+      const roundId = `s1_${idx}`;
+      await dbUpdateRoom(roomCode, { status: "stage1_play", qIndex: idx, roundId, roundEndsAt: Date.now() + 26000 });
+      scheduleBotActions("stage1", roundId, activeS1[idx].correct);
+    };
+
+    window.hostRevealStage1 = async () => {
+      if (roomState?.status !== "stage1_play") return;
+      clearBotTimers();
+      playSound("correct");
+      await dbUpdateRoom(roomCode, { status: "stage1_reveal" });
+    };
+
+    window.hostStartStage2Question = async (idx) => {
+      playSound("click");
+      const roundId = `s2_${idx}`;
+      await dbUpdateRoom(roomCode, { status: "stage2_play", qIndex: idx, roundId, roundEndsAt: Date.now() + 25000 });
+      scheduleBotActions("stage2", roundId, activeS2[idx].correct);
+    };
+
+    function getMajorityIdx(arr) {
+      if (!arr.length) return -1;
+      const counts = [0, 0, 0, 0];
+      arr.forEach(a => { if (a.choice >= 0 && a.choice < 4) counts[a.choice]++; });
+      const maxVal = Math.max(...counts);
+      return maxVal > 0 ? counts.indexOf(maxVal) : -1;
+    }
+
+    window.hostRevealStage2 = async () => {
+      if (roomState?.status !== "stage2_play") return;
+      clearBotTimers();
+      const qObj = activeS2[roomState.qIndex];
+      const rAns = answersList.filter(a => a.roundId === roomState.roundId);
+      const bChoice = getMajorityIdx(rAns.filter(a => a.team === "boys"));
+      const gChoice = getMajorityIdx(rAns.filter(a => a.team === "girls"));
+      const bOk = bChoice === qObj.correct;
+      const gOk = gChoice === qObj.correct;
+
+      playSound(bOk || gOk ? "correct" : "wrong");
+      await dbUpdateRoom(roomCode, {
+        status: "stage2_reveal",
+        boysMazePos: (roomState.boysMazePos || 0) + (bOk ? 1 : 0),
+        girlsMazePos: (roomState.girlsMazePos || 0) + (gOk ? 1 : 0),
+        boysInDeadEnd: !bOk,
+        girlsInDeadEnd: !gOk,
+        boysMazeScore: (roomState.boysMazeScore || 0) + (bOk ? 150 : 0),
+        girlsMazeScore: (roomState.girlsMazeScore || 0) + (gOk ? 150 : 0),
+        lastRoundSummary: { bChoice, gChoice, bOk, gOk }
+      });
+    };
+
+    window.hostStartStage2Recovery = async () => {
+      playSound("click");
+      const recIdx = roomState.recoveryIndex || 0;
+      const roundId = `s2rec_${recIdx}_${Date.now()}`;
+      await dbUpdateRoom(roomCode, { status: "stage2_recovery", roundId, roundEndsAt: Date.now() + 20000 });
+      scheduleBotActions("stage2_recovery", roundId, activeS2Rec[recIdx % activeS2Rec.length].correct);
+    };
+
+    window.hostRevealStage2Recovery = async () => {
+      if (roomState?.status !== "stage2_recovery") return;
+      clearBotTimers();
+      const recIdx = roomState.recoveryIndex || 0;
+      const qObj = activeS2Rec[recIdx % activeS2Rec.length];
+      const rAns = answersList.filter(a => a.roundId === roomState.roundId);
+      const bOk = roomState.boysInDeadEnd && getMajorityIdx(rAns.filter(a => a.team === "boys")) === qObj.correct;
+      const gOk = roomState.girlsInDeadEnd && getMajorityIdx(rAns.filter(a => a.team === "girls")) === qObj.correct;
+
+      playSound("correct");
+      await dbUpdateRoom(roomCode, {
+        status: "stage2_reveal",
+        recoveryIndex: recIdx + 1,
+        boysMazePos: (roomState.boysMazePos || 0) + (bOk ? 1 : 0),
+        girlsMazePos: (roomState.girlsMazePos || 0) + (gOk ? 1 : 0),
+        boysInDeadEnd: false,
+        girlsInDeadEnd: false,
+        boysMazeScore: (roomState.boysMazeScore || 0) + (bOk ? 50 : 0),
+        girlsMazeScore: (roomState.girlsMazeScore || 0) + (gOk ? 50 : 0),
+        lastRoundSummary: { ...(roomState.lastRoundSummary || {}), recovered: true, bOk, gOk }
+      });
+    };
+
+    window.hostStartPenaltyRound = async (idx) => {
+      playSound("whistle");
+      const roundId = `pen_${idx}`;
+      await dbUpdateRoom(roomCode, { status: "penalty_play", qIndex: idx, roundId, roundEndsAt: Date.now() + 25000 });
+      scheduleBotActions("penalty", roundId, activePenalty[idx % activePenalty.length].correct);
+    };
+
+    function getMajorityCorner(arr) {
+      if (!arr.length) return 1;
+      const c = [0, 0, 0];
+      arr.forEach(a => { if (a.corner >= 0 && a.corner < 3) c[a.corner]++; });
+      return c.indexOf(Math.max(...c));
+    }
+
+    window.hostRevealPenalty = async () => {
+      if (roomState?.status !== "penalty_play") return;
+      clearBotTimers();
+      const turnIdx = roomState.qIndex || 0;
+      const qObj = activePenalty[turnIdx % activePenalty.length];
+      const shooterTeam = turnIdx % 2 === 0 ? "boys" : "girls";
+      const gkTeam = shooterTeam === "boys" ? "girls" : "boys";
+
+      const rAns = answersList.filter(a => a.roundId === roomState.roundId);
+      const shooterAns = rAns.filter(a => a.team === shooterTeam);
+      const gkAns = rAns.filter(a => a.team === gkTeam);
+
+      const shooterOk = getMajorityIdx(shooterAns) === qObj.correct;
+      const gkOk = getMajorityIdx(gkAns) === qObj.correct;
+      const shotCorner = getMajorityCorner(shooterAns);
+      let gkCorner = getMajorityCorner(gkAns);
+
+      let outcome = "miss", delta = 0, headline = "", detail = "";
+      const sName = shooterTeam === "boys" ? "ERKEKLER" : "KIZLAR";
+      const gName = gkTeam === "boys" ? "ERKEKLER" : "KIZLAR";
+
+      if (shooterOk && !gkOk) {
+        outcome = "goal"; delta = 1;
+        if (gkCorner === shotCorner) gkCorner = (shotCorner + 1) % 3;
+        headline = `⚽ GOOOOL! ${sName} AĞLARI SARSTI!`;
+        detail = `${sName} doğru bildi, ${gName} bilemedi → ${sName} +1 Penaltı Puanı (+100 Genel Skor)!`;
+        playSound("goal");
+        if (typeof confetti === "function") confetti({ particleCount: 90, spread: 75, origin: { y: 0.65 } });
+      } else if (shooterOk && gkOk) {
+        outcome = "save"; delta = 0; gkCorner = shotCorner;
+        headline = `🧤 MUHTEŞEM KURTARIŞ! GOL YOK!`;
+        detail = `İki takım da doğru bildi! ${gName} kalecisi topu kurtardı (0 Puan).`;
+        playSound("bounce");
+      } else if (!shooterOk && gkOk) {
+        outcome = "miss"; delta = -1;
+        headline = `❌ GOL OLMAZ! ŞUT AUTA GİTTİ!`;
+        detail = `${sName} soruyu bilemedi, ${gName} doğru bildi → ${sName} -1 Penaltı Puanı (-100 Genel Skor)!`;
+        playSound("wrong");
+      } else {
+        outcome = "miss"; delta = -1;
+        headline = `💨 KİMSE BİLEMEDİ! GOL OLMAZ!`;
+        detail = `İki takım da bilemedi! Şut çeken ${sName} -1 Penaltı Puanı (-100 Genel Skor) kaybetti.`;
+        playSound("wrong");
+      }
+
+      const bPen = (roomState.boysPenaltyScore || 0) + (shooterTeam === "boys" ? delta : 0);
+      const gPen = (roomState.girlsPenaltyScore || 0) + (shooterTeam === "girls" ? delta : 0);
+
+      await dbUpdateRoom(roomCode, {
+        status: "penalty_reveal",
+        boysPenaltyScore: bPen,
+        girlsPenaltyScore: gPen,
+        lastRoundSummary: { outcome, headline, detail, shotCorner, gkCorner, shooterOk, gkOk }
+      });
+    };
+
+    window.hostStartStage3Question = async (idx) => {
+      playSound("click");
+      const roundId = `s3_${idx}`;
+      await dbUpdateRoom(roomCode, { status: "stage3_play", qIndex: idx, roundId, roundEndsAt: Date.now() + 25000 });
+      scheduleBotActions("stage3", roundId, 0, activeS3[idx].isBoss);
+    };
+
+    window.hostRevealStage3 = async () => {
+      if (roomState?.status !== "stage3_play") return;
+      clearBotTimers();
+      playSound("correct");
+      await dbUpdateRoom(roomCode, { status: "stage3_reveal" });
+    };
+
+    // Architectural 4-Way Maze SVG Generator
+    function renderArchitecturalMazePanel(team, title, pos, inDeadEnd, options, isLive, revealInfo = null) {
+      const isBoy = team === "boys";
+      const accent = isBoy ? "#ff2a4b" : "#00d4ff";
+      const badgeText = isBoy ? "text-[#ffbe0b]" : "text-[#00d4ff]";
+      const pawnColor = isBoy ? "#ffbe0b" : "#38bdf8";
+
+      // Pawn coordinates: center (150, 110) or corridor end
+      let px = 150, py = 110;
+      if (revealInfo && revealInfo.choiceIdx >= 0) {
+        const targets = [[150, 26], [268, 110], [150, 194], [32, 110]];
+        [px, py] = targets[revealInfo.choiceIdx];
+      }
+
+      return `
+        <div class="${isBoy ? "glass-boys" : "glass-girls"} rounded-3xl p-4 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="font-display font-black text-base ${badgeText}">${isBoy ? "🏎️" : "❄️"} ${title}</h3>
+            <span class="px-2.5 py-0.5 rounded-lg bg-slate-950/70 text-xs font-black text-white">ODA ${pos} / 5 ${inDeadEnd ? "⚠️ ÇIKMAZ" : ""}</span>
+          </div>
+
+          <!-- 4-Way Architectural Stone Maze SVG -->
+          <div class="relative w-full h-[215px] rounded-2xl bg-slate-950/85 border border-white/10 overflow-hidden flex items-center justify-center">
+            <svg viewBox="0 0 300 220" class="w-full h-full">
+              <!-- Stone Maze Walls Background -->
+              <rect x="0" y="0" width="300" height="220" fill="#0b1120"/>
+              <!-- Corner Stone Blocks -->
+              <rect x="8" y="8" width="102" height="66" rx="10" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+              <rect x="190" y="8" width="102" height="66" rx="10" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+              <rect x="8" y="146" width="102" height="66" rx="10" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+              <rect x="190" y="146" width="102" height="66" rx="10" fill="#1e293b" stroke="#334155" stroke-width="2"/>
+
+              <!-- Corridor A (North) -->
+              <rect id="maze-${team}-cor-0" x="118" y="6" width="64" height="72" rx="8" fill="#1e293b" stroke="#f43f5e" stroke-width="2" opacity="0.7"/>
+              <text x="150" y="26" text-anchor="middle" fill="#fda4af" font-family="Outfit, sans-serif" font-weight="900" font-size="14">A YOLU</text>
+              <text id="maze-${team}-pct-0" x="150" y="46" text-anchor="middle" fill="#ffffff" font-weight="800" font-size="13">0%</text>
+
+              <!-- Corridor B (East) -->
+              <rect id="maze-${team}-cor-1" x="188" y="78" width="104" height="64" rx="8" fill="#1e293b" stroke="#fbbf24" stroke-width="2" opacity="0.7"/>
+              <text x="240" y="103" text-anchor="middle" fill="#fde047" font-family="Outfit, sans-serif" font-weight="900" font-size="14">B YOLU</text>
+              <text id="maze-${team}-pct-1" x="240" y="123" text-anchor="middle" fill="#ffffff" font-weight="800" font-size="13">0%</text>
+
+              <!-- Corridor C (South) -->
+              <rect id="maze-${team}-cor-2" x="118" y="142" width="64" height="72" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2" opacity="0.7"/>
+              <text x="150" y="176" text-anchor="middle" fill="#7dd3fc" font-family="Outfit, sans-serif" font-weight="900" font-size="14">C YOLU</text>
+              <text id="maze-${team}-pct-2" x="150" y="196" text-anchor="middle" fill="#ffffff" font-weight="800" font-size="13">0%</text>
+
+              <!-- Corridor D (West) -->
+              <rect id="maze-${team}-cor-3" x="8" y="78" width="104" height="64" rx="8" fill="#1e293b" stroke="#34d399" stroke-width="2" opacity="0.7"/>
+              <text x="60" y="103" text-anchor="middle" fill="#6ee7b7" font-family="Outfit, sans-serif" font-weight="900" font-size="14">D YOLU</text>
+              <text id="maze-${team}-pct-3" x="60" y="123" text-anchor="middle" fill="#ffffff" font-weight="800" font-size="13">0%</text>
+
+              <!-- Central Chamber -->
+              <rect x="112" y="74" width="76" height="72" rx="12" fill="#0f172a" stroke="${accent}" stroke-width="2.5"/>
+              <!-- Team Pawn -->
+              <g style="transition: transform 0.6s ease;" transform="translate(${px}, ${py})">
+                <circle cx="0" cy="0" r="14" fill="${pawnColor}" stroke="#ffffff" stroke-width="2.5"/>
+                <text x="0" y="5" text-anchor="middle" font-size="14">${isBoy ? "🏎️" : "❄️"}</text>
+              </g>
+            </svg>
+          </div>
+
+          ${revealInfo ? `
+            <div class="p-2.5 rounded-xl text-center text-xs font-black ${revealInfo.isCorrect ? "bg-emerald-500/25 text-emerald-200 border border-emerald-400/50" : "bg-rose-500/25 text-rose-200 border border-rose-400/50"}">
+              ${revealInfo.isCorrect ? "✅ DOĞRU KAPI! +150 Puan ve sonraki odaya geçildi!" : "⚠️ ÇIKMAZ SOKAK! Telafi sorusu ile çıkış bulunacak!"}
+            </div>
+          ` : `
+            <div class="text-center text-[11px] font-bold text-slate-300">
+              ${isLive ? "Canlı oylar koridorları aydınlatıyor..." : "Bekleniyor"}
+            </div>
+          `}
+        </div>`;
+    }
+
+    function updateArchitecturalMazeVisuals(team, teamAnswers) {
+      const total = teamAnswers.length;
+      const counts = [0, 0, 0, 0];
+      teamAnswers.forEach(a => { if (a.choice >= 0 && a.choice < 4) counts[a.choice]++; });
+      const maxC = Math.max(...counts);
+      for (let i = 0; i < 4; i++) {
+        const pct = total ? Math.round((counts[i] / total) * 100) : 0;
+        const pctEl = document.getElementById(`maze-${team}-pct-${i}`);
+        const corEl = document.getElementById(`maze-${team}-cor-${i}`);
+        if (pctEl) pctEl.textContent = `${pct}% (${counts[i]})`;
+        if (corEl) {
+          corEl.setAttribute("opacity", counts[i] > 0 && counts[i] === maxC ? "1" : "0.55");
+          corEl.setAttribute("fill", counts[i] > 0 && counts[i] === maxC ? (team === "boys" ? "#7f1d1d" : "#0c4a6e") : "#1e293b");
+        }
+      }
+    }
+
+    function renderHostLobbyPlayers() {
+      const bList = playersList.filter(p => p.team === "boys");
+      const gList = playersList.filter(p => p.team === "girls");
+      const bEl = document.getElementById("lobby-boys-list");
+      const gEl = document.getElementById("lobby-girls-list");
+      const bCnt = document.getElementById("lobby-boys-count");
+      const gCnt = document.getElementById("lobby-girls-count");
+      if (bCnt) bCnt.textContent = bList.length;
+      if (gCnt) gCnt.textContent = gList.length;
+      if (bEl) bEl.innerHTML = bList.length ? bList.map(p => `<span class="px-3 py-1.5 rounded-xl bg-[#ff2a4b]/25 border border-[#ff2a4b]/50 text-xs font-extrabold text-white">${p.name}</span>`).join("") : `<span class="text-xs text-slate-400">Henüz katılan yok...</span>`;
+      if (gEl) gEl.innerHTML = gList.length ? gList.map(p => `<span class="px-3 py-1.5 rounded-xl bg-[#00d4ff]/25 border border-[#00d4ff]/50 text-xs font-extrabold text-white">${p.name}</span>`).join("") : `<span class="text-xs text-slate-400">Henüz katılan yok...</span>`;
+    }
+
+    function updateHostLiveMetrics() {
+      if (!roomState) return;
+      const rAns = answersList.filter(a => a.roundId === roomState.roundId);
+      const bAns = rAns.filter(a => a.team === "boys");
+      const gAns = rAns.filter(a => a.team === "girls");
+      const bTot = playersList.filter(p => p.team === "boys").length;
+      const gTot = playersList.filter(p => p.team === "girls").length;
+
+      const s1b = document.getElementById("host-s1-boys-done");
+      const s1g = document.getElementById("host-s1-girls-done");
+      if (s1b) s1b.textContent = `${bAns.length} / ${bTot}`;
+      if (s1g) s1g.textContent = `${gAns.length} / ${gTot}`;
+
+      if (roomState.status === "stage2_play" || roomState.status === "stage2_recovery") {
+        updateArchitecturalMazeVisuals("boys", bAns);
+        updateArchitecturalMazeVisuals("girls", gAns);
+      }
+
+      const pbEl = document.getElementById("host-pen-boys-voted");
+      const pgEl = document.getElementById("host-pen-girls-voted");
+      if (pbEl) pbEl.textContent = `${bAns.length} / ${bTot}`;
+      if (pgEl) pgEl.textContent = `${gAns.length} / ${gTot}`;
+
+      const s3Feed = document.getElementById("host-s3-feed");
+      if (s3Feed) {
+        const okList = rAns.filter(a => a.isCorrect);
+        s3Feed.innerHTML = okList.length
+          ? okList.map(a => `<span class="px-3 py-1 rounded-xl ${a.team === "boys" ? "bg-[#ff2a4b]/30 text-[#ffbe0b]" : "bg-[#00d4ff]/30 text-[#00d4ff]"} text-xs font-black">🔓 ${a.playerName} (+${a.points})</span>`).join("")
+          : `<span class="text-xs text-slate-400">Şifreyi çözenler burada canlı görünecek...</span>`;
+      }
+    }
+
+    function renderHostScreen() {
+      if (!roomState) return;
+      const container = document.getElementById("host-content");
+      const badge = document.getElementById("host-stage-badge");
+      const status = roomState.status;
+
+      // --- LOBBY ---
+      if (status === "lobby") {
+        badge.textContent = "LOBİ • OYUNCULAR BEKLENİYOR";
+        const joinUrl = `${window.location.href.split("?")[0]}?room=${roomCode}`;
+        const qrImgUrl = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=6&data=${encodeURIComponent(joinUrl)}`;
+
+        container.innerHTML = `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 flex-1">
+            <!-- QR & Controls -->
+            <div class="lg:col-span-4 glass rounded-3xl p-5 flex flex-col items-center justify-between gap-4 border border-amber-400/40">
+              <div class="text-center">
+                <span class="text-[11px] font-black text-amber-300 uppercase">KAREKODU OKUT & KATIL</span>
+                <div class="font-display text-5xl font-black text-white tracking-[0.2em] mt-1">${roomCode}</div>
+              </div>
+
+              <div class="bg-white p-3 rounded-2xl shadow-xl">
+                <img src="${qrImgUrl}" alt="Oda Karekodu" class="w-44 h-44 rounded-lg"
+                  onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                <div style="display:none;" class="w-44 h-44 bg-slate-900 text-amber-300 rounded-lg flex-col items-center justify-center p-3 text-center">
+                  <span class="text-xs font-bold text-slate-300">ODA KODU</span>
+                  <span class="font-display text-4xl font-black tracking-widest mt-1">${roomCode}</span>
+                </div>
+              </div>
+
+              <div class="w-full flex flex-col gap-2">
+                <button onclick="copyHostJoinLink()" class="btn-arcade w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/15 text-xs font-black text-white">📋 Katılım Linkini Kopyala</button>
+                <button onclick="addTestBots()" class="btn-arcade w-full py-2.5 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/40 border border-indigo-400/50 text-xs font-black text-indigo-200">🤖 Test Oyuncusu (Bot) Ekle</button>
+                <button onclick="hostGo('stage1_intro')" class="btn-arcade w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-amber-400 text-slate-950 font-display font-black text-lg shadow-xl mt-1">
+                  OYUNU BAŞLAT 🚀
+                </button>
+              </div>
+            </div>
+
+            <!-- Teams Roster -->
+            <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="glass-boys rounded-3xl p-5 flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-display text-xl font-black text-[#ffbe0b]">🏎️ ERKEKLER</h3>
+                  <span id="lobby-boys-count" class="px-3 py-1 rounded-xl bg-[#ff2a4b]/40 text-white font-black text-sm">0</span>
+                </div>
+                <div class="w-28 h-20 mx-auto">${getMcQueenSVG()}</div>
+                <div id="lobby-boys-list" class="flex flex-wrap gap-2 content-start flex-1"></div>
+              </div>
+
+              <div class="glass-girls rounded-3xl p-5 flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                  <h3 class="font-display text-xl font-black text-[#00d4ff]">❄️ KIZLAR</h3>
+                  <span id="lobby-girls-count" class="px-3 py-1 rounded-xl bg-[#00d4ff]/40 text-white font-black text-sm">0</span>
+                </div>
+                <div class="w-24 h-24 mx-auto">${getAnnaSVG()}</div>
+                <div id="lobby-girls-list" class="flex flex-wrap gap-2 content-start flex-1"></div>
+              </div>
+            </div>
+          </div>`;
+
+        window.copyHostJoinLink = () => copyTextSafe(joinUrl);
+        renderHostLobbyPlayers();
+        return;
+      }
+
+      // --- VS BRIEFING CUTSCENES ---
+      if (status === "stage1_intro" || status === "stage2_intro" || status === "penalty_intro" || status === "stage3_intro") {
+        const cfg = {
+          stage1_intro: {
+            badge: "1. BÖLÜM BRİFİNG • REFLEKS & BİLGİ (5 SORU)",
+            title: "1. BÖLÜM: ŞİMŞEK HIZI vs ARENDELLE OKÇUSU",
+            boysQuote: "\"Ka-Chow Erkekler! 4 şeritli otobanda 8 saniye engellerden kaçıp Nitro Yıldızları toplayın. Bitişi geçince 4 saniyede 4 şıktan doğrusunu patlatın!\"",
+            girlsQuote: "\"Hazır mısınız Kızlar? Ekrana basılı tutup sağa-sola sürükleyerek nişan alın, bırakınca oku fırlatın! 4 buz hedefinden doğrusunu vurun!\"",
+            btnText: "1. ETABI BAŞLAT (SORU 1/5) 🏁",
+            action: "hostStartStage1Question(0)"
+          },
+          stage2_intro: {
+            badge: "2. BÖLÜM BRİFİNG • 2'Lİ 4 YOLLU MİMARİ LABİRENT",
+            title: "2. BÖLÜM: 4 YOLLU GİZEM LABİRENTİ",
+            boysQuote: "\"Ekip işi zamanı Erkekler! Kendi labirentimizdeki A, B, C, D koridorlarından doğrusuna oy verin. Yanlış yola saparsak telafi sorusuyla çıkarız!\"",
+            girlsQuote: "\"Birlikte güçlüyüz Kızlar! Kendi labirentimizde doğru koridoru oylayalım (+150 puan). İki takımın oyları tahtada canlı parlayacak!\"",
+            btnText: "2. ETABI BAŞLAT (LABİRENT) 🧭",
+            action: "hostStartStage2Question(0)"
+          },
+          penalty_intro: {
+            badge: "3. BÖLÜM BRİFİNG • PENALTI DÜELLOSU (4 TUR)",
+            title: "3. BÖLÜM: ⚽ PENALTI DÜELLOSU (ŞUTÖR vs KALECİ)",
+            boysQuote: "\"Stadyum ışıkları yandı Erkekler! 1. ve 3. turda ŞUTÖR biziz! Biz bilir Kızlar bilemezse GOOOL (+1)! İkimiz de bilirsek kurtarış (0). Şutör bilemezse -1 puan!\"",
+            girlsQuote: "\"Eldivenleri giyin Kızlar! 2. ve 4. turda şut sırası bizde! Şutör bilir kaleci bilemezse GOOOL (+1), kaleci bilirse kurtarır (0), şutör bilemezse -1 puan!\"",
+            btnText: "3. ETABI BAŞLAT (PENALTI DÜELLOSU) ⚽",
+            action: "hostStartPenaltyRound(0)"
+          },
+          stage3_intro: {
+            badge: "4. BÖLÜM BRİFİNG • ŞIKSIZ ŞİFRE FİNALİ",
+            title: "4. BÖLÜM: 🔐 ŞİFRE KIRICI BÜYÜK FİNAL",
+            boysQuote: "\"Artık şık yok şampiyon! Doğru cevabı telefonuna kendin yaz. 5. soru tam 2X PUANLI PATRON SORUSU!\"",
+            girlsQuote: "\"Final zamanı! Şıklar kalktı, bilgi konuşur! Harf ipuçlarına bak, cevabı yaz ve 2x puanlı son soruda kupayı kaldıralım!\"",
+            btnText: "BÜYÜK FİNALİ BAŞLAT 🔐",
+            action: "hostStartStage3Question(0)"
+          }
+        }[status];
+
+        badge.textContent = cfg.badge;
+        container.innerHTML = `
+          <div class="glass rounded-3xl p-6 flex flex-col items-center gap-5 flex-1 justify-center border border-amber-400/40">
+            <h2 class="font-display text-2xl sm:text-4xl font-black text-center text-white">${cfg.title}</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full max-w-4xl">
+              <div class="glass-boys rounded-3xl p-5 flex items-center gap-4">
+                <div class="w-28 h-24 shrink-0">${getMcQueenSVG()}</div>
+                <div>
+                  <span class="text-xs font-black text-[#ffbe0b] uppercase">ŞİMŞEK MCQUEEN (#95) • ERKEKLER</span>
+                  <p class="text-sm text-white font-bold mt-1 leading-relaxed">${cfg.boysQuote}</p>
+                </div>
+              </div>
+              <div class="glass-girls rounded-3xl p-5 flex items-center gap-4">
+                <div class="w-24 h-24 shrink-0">${getAnnaSVG()}</div>
+                <div>
+                  <span class="text-xs font-black text-[#00d4ff] uppercase">ANNA • KIZLAR</span>
+                  <p class="text-sm text-white font-bold mt-1 leading-relaxed">${cfg.girlsQuote}</p>
+                </div>
+              </div>
+            </div>
+            <button onclick="${cfg.action}" class="btn-arcade px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-400 to-rose-500 text-slate-950 font-display font-black text-lg shadow-2xl animate-glow">
+              ${cfg.btnText}
+            </button>
+          </div>`;
+        return;
+      }
+
+      // --- STAGE 1 PLAY & REVEAL ---
+      if (status === "stage1_play" || status === "stage1_reveal") {
+        const isRev = status === "stage1_reveal";
+        const qObj = activeS1[roomState.qIndex];
+        const lv = roomState.qIndex + 1;
+        const isLast = roomState.qIndex >= activeS1.length - 1;
+        const st = computeScores();
+        badge.textContent = `1. BÖLÜM • SEVİYE ${lv}/5`;
+
+        container.innerHTML = `
+          <div class="glass rounded-3xl p-5 flex flex-col gap-4 border border-white/15">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <span class="px-3 py-1 rounded-xl bg-amber-400/20 text-amber-300 font-black text-xs">SORU ${lv} / 5 • SEVİYE ${lv}</span>
+              ${isRev ? `
+                <button onclick="${isLast ? "hostGo('stage2_intro')" : `hostStartStage1Question(${roomState.qIndex + 1})`}"
+                  class="btn-arcade px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-400 to-amber-400 text-slate-950 font-black text-sm">
+                  ${isLast ? "2. Bölüme Geç: Labirent →" : `Sonraki Soru (${lv + 1}/5) →`}
+                </button>
+              ` : `
+                <div class="flex items-center gap-2">
+                  <div class="px-3.5 py-1 rounded-xl bg-slate-900 border border-amber-400/50 font-display text-2xl font-black text-amber-400">⏱️ <span id="host-timer">26</span></div>
+                  <button onclick="hostRevealStage1()" class="btn-arcade px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-xs">Cevabı Aç</button>
+                </div>
+              `}
+            </div>
+
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white leading-snug">${qObj.q}</h2>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              ${qObj.options.map((opt, i) => `
+                <div class="${CHOICE_META[i].bg} border ${isRev && i === qObj.correct ? "border-emerald-400 ring-2 ring-emerald-400" : CHOICE_META[i].border} rounded-2xl p-3.5 flex items-center gap-3">
+                  <span class="w-9 h-9 rounded-xl ${CHOICE_META[i].badge} text-slate-950 font-black flex items-center justify-center shrink-0">${CHOICE_META[i].key}</span>
+                  <span class="font-bold text-white text-sm sm:text-base">${opt}</span>
+                </div>`).join("")}
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 mt-2">
+              <div class="glass-boys rounded-2xl p-3.5 flex items-center justify-between">
+                <div>
+                  <span class="text-xs font-black text-[#ffbe0b] block">🏎️ ERKEKLER (ORTALAMA)</span>
+                  <span class="font-display text-2xl font-black text-white">${st.boysS1Avg} Puan</span>
+                </div>
+                <span class="text-xs font-black text-slate-300">Tamamlayan: <strong id="host-s1-boys-done">0 / 0</strong></span>
+              </div>
+              <div class="glass-girls rounded-2xl p-3.5 flex items-center justify-between">
+                <div>
+                  <span class="text-xs font-black text-[#00d4ff] block">❄️ KIZLAR (ORTALAMA)</span>
+                  <span class="font-display text-2xl font-black text-white">${st.girlsS1Avg} Puan</span>
+                </div>
+                <span class="text-xs font-black text-slate-300">Tamamlayan: <strong id="host-s1-girls-done">0 / 0</strong></span>
+              </div>
+            </div>
+          </div>`;
+
+        if (!isRev) { startHostCountdown(() => hostRevealStage1()); updateHostLiveMetrics(); }
+        return;
+      }
+
+      // --- STAGE 2: DUAL ARCHITECTURAL MAZE PLAY / RECOVERY / REVEAL ---
+      if (status === "stage2_play" || status === "stage2_recovery" || status === "stage2_reveal") {
+        const isRec = status === "stage2_recovery";
+        const isRev = status === "stage2_reveal";
+        const qObj = isRec ? activeS2Rec[(roomState.recoveryIndex || 0) % activeS2Rec.length] : activeS2[roomState.qIndex];
+        const sum = roomState.lastRoundSummary || {};
+        const anyDeadEnd = roomState.boysInDeadEnd || roomState.girlsInDeadEnd;
+        const isLast = roomState.qIndex >= activeS2.length - 1;
+
+        badge.textContent = isRec ? "2. BÖLÜM • ⚠️ ÇIKMAZ SOKAK TELAFİ" : `2. BÖLÜM • LABİRENT ODASI ${roomState.qIndex + 1} / 5`;
+
+        container.innerHTML = `
+          <div class="flex flex-col gap-3">
+            <div class="glass rounded-2xl p-4 border ${isRec ? "border-rose-400/60" : "border-emerald-400/40"} flex flex-col gap-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-black ${isRec ? "text-rose-300" : "text-emerald-300"} uppercase">${isRec ? "⚠️ ÇIKMAZ SOKAK TELAFİ SORUSU" : `LABİRENT SORUSU ${roomState.qIndex + 1} / 5`}</span>
+                ${isRev ? (
+                  anyDeadEnd ? `
+                    <button onclick="hostStartStage2Recovery()" class="btn-arcade px-5 py-2 rounded-xl bg-rose-500 text-white font-black text-xs sm:text-sm">
+                      ⚠️ Çıkmaz Sokak Telafi Sorusu Aç →
+                    </button>
+                  ` : `
+                    <button onclick="${isLast ? "hostGo('penalty_intro')" : `hostStartStage2Question(${roomState.qIndex + 1})`}"
+                      class="btn-arcade px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-amber-400 text-slate-950 font-black text-xs sm:text-sm">
+                      ${isLast ? "3. Bölüme Geç: ⚽ Penaltı Düellosu →" : `Sonraki Oda (${roomState.qIndex + 2}/5) →`}
+                    </button>
+                  `
+                ) : `
+                  <div class="flex items-center gap-2">
+                    <div class="px-3 py-1 rounded-xl bg-slate-900 border border-amber-400/50 font-display text-xl font-black text-amber-400">⏱️ <span id="host-timer">25</span></div>
+                    <button onclick="${isRec ? "hostRevealStage2Recovery()" : "hostRevealStage2()"}" class="btn-arcade px-4 py-2 rounded-xl bg-emerald-400 text-slate-950 font-black text-xs">Kapıları Aç</button>
+                  </div>
+                `}
+              </div>
+
+              <h2 class="text-base sm:text-xl font-extrabold text-white">${qObj.q}</h2>
+
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+                ${qObj.options.map((opt, i) => `
+                  <div class="${CHOICE_META[i].bg} border ${isRev && i === qObj.correct ? "border-emerald-400 ring-2 ring-emerald-400" : CHOICE_META[i].border} rounded-xl p-2.5 flex items-center gap-2">
+                    <span class="w-7 h-7 rounded-lg ${CHOICE_META[i].badge} text-slate-950 font-black text-xs flex items-center justify-center shrink-0">${CHOICE_META[i].key}</span>
+                    <span class="text-xs font-bold text-white leading-tight">${opt}</span>
+                  </div>`).join("")}
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              ${renderArchitecturalMazePanel("boys", "ERKEKLER LABİRENTİ", roomState.boysMazePos || 0, roomState.boysInDeadEnd, qObj.options, !isRev, isRev ? { choiceIdx: sum.bChoice ?? -1, isCorrect: sum.bOk } : null)}
+              ${renderArchitecturalMazePanel("girls", "KIZLAR LABİRENTİ", roomState.girlsMazePos || 0, roomState.girlsInDeadEnd, qObj.options, !isRev, isRev ? { choiceIdx: sum.gChoice ?? -1, isCorrect: sum.gOk } : null)}
+            </div>
+          </div>`;
+
+        if (!isRev) {
+          startHostCountdown(() => isRec ? hostRevealStage2Recovery() : hostRevealStage2());
+          updateHostLiveMetrics();
+        }
+        return;
+      }
+
+      // --- STAGE 3: PENALTY DUEL PLAY & REVEAL ---
+      if (status === "penalty_play" || status === "penalty_reveal") {
+        const isRev = status === "penalty_reveal";
+        const turnIdx = roomState.qIndex || 0;
+        const qObj = activePenalty[turnIdx % activePenalty.length];
+        const shooterTeam = turnIdx % 2 === 0 ? "boys" : "girls";
+        const gkTeam = shooterTeam === "boys" ? "girls" : "boys";
+        const sum = roomState.lastRoundSummary || {};
+        const isLast = turnIdx >= 3;
+
+        badge.textContent = `3. BÖLÜM • PENALTI TURU ${turnIdx + 1} / 4 • ${shooterTeam === "boys" ? "ERKEKLER ŞUTÖR ⚽" : "KIZLAR ŞUTÖR ⚽"}`;
+
+        container.innerHTML = `
+          <div class="flex flex-col gap-3">
+            <div class="glass rounded-2xl p-3.5 border border-lime-400/40 flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-2">
+                <span class="px-3 py-1 rounded-xl ${shooterTeam === "boys" ? "bg-[#ff2a4b]/25 border-[#ff2a4b] text-[#ffbe0b]" : "bg-[#00d4ff]/25 border-[#00d4ff] text-[#00d4ff]"} border font-black text-xs">
+                  ⚽ ŞUTÖR: ${shooterTeam === "boys" ? "ERKEKLER" : "KIZLAR"}
+                </span>
+                <span class="text-slate-500 font-black text-xs">VS</span>
+                <span class="px-3 py-1 rounded-xl ${gkTeam === "boys" ? "bg-[#ff2a4b]/25 border-[#ff2a4b] text-[#ffbe0b]" : "bg-[#00d4ff]/25 border-[#00d4ff] text-[#00d4ff]"} border font-black text-xs">
+                  🧤 KALECİ: ${gkTeam === "boys" ? "ERKEKLER" : "KIZLAR"}
+                </span>
+              </div>
+
+              <div class="flex items-center gap-3 bg-slate-950/85 px-4 py-1.5 rounded-xl border border-white/15">
+                <span class="text-xs font-black text-[#ffbe0b]">ERKEKLER: <strong class="text-base text-white">${roomState.boysPenaltyScore || 0}</strong></span>
+                <span class="text-slate-600">|</span>
+                <span class="text-xs font-black text-[#00d4ff]">KIZLAR: <strong class="text-base text-white">${roomState.girlsPenaltyScore || 0}</strong></span>
+              </div>
+
+              ${isRev ? `
+                <button onclick="${isLast ? "hostGo('stage3_intro')" : `hostStartPenaltyRound(${turnIdx + 1})`}"
+                  class="btn-arcade px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-400 to-amber-400 text-slate-950 font-black text-xs sm:text-sm">
+                  ${isLast ? "4. Bölüme Geç: 🔐 Şifre Finali →" : `Sonraki Penaltı (${turnIdx + 2}/4) →`}
+                </button>
+              ` : `
+                <div class="flex items-center gap-2">
+                  <div class="px-3 py-1 rounded-xl bg-slate-900 border border-amber-400/50 font-display text-xl font-black text-amber-400">⏱️ <span id="host-timer">25</span></div>
+                  <button onclick="hostRevealPenalty()" class="btn-arcade px-4 py-2 rounded-xl bg-lime-400 text-slate-950 font-black text-xs sm:text-sm">⚽ Şutu Çektir!</button>
+                </div>
+              `}
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+              <div class="lg:col-span-5 glass rounded-3xl p-4 flex flex-col justify-between gap-3 border border-white/15">
+                <div>
+                  <span class="text-[11px] font-black text-lime-300 uppercase">TUR ${turnIdx + 1} / 4 SORUSU</span>
+                  <h2 class="text-base sm:text-lg font-extrabold text-white mt-1 mb-3 leading-snug">${qObj.q}</h2>
+                  <div class="grid grid-cols-1 gap-2">
+                    ${qObj.options.map((opt, i) => `
+                      <div class="${CHOICE_META[i].bg} border ${isRev && i === qObj.correct ? "border-emerald-400 ring-2 ring-emerald-400" : CHOICE_META[i].border} rounded-xl p-2.5 flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-lg ${CHOICE_META[i].badge} text-slate-950 font-black text-sm flex items-center justify-center shrink-0">${CHOICE_META[i].key}</span>
+                        <span class="text-xs sm:text-sm font-bold text-white">${opt}</span>
+                      </div>`).join("")}
+                  </div>
+                </div>
+
+                ${isRev ? `
+                  <div class="p-3.5 rounded-2xl border ${sum.outcome === "goal" ? "bg-emerald-500/20 border-emerald-400 text-emerald-200" : sum.outcome === "save" ? "bg-cyan-500/20 border-cyan-400 text-cyan-200" : "bg-rose-500/20 border-rose-400 text-rose-200"} text-center">
+                    <p class="font-display text-lg font-black">${sum.headline || ""}</p>
+                    <p class="text-xs font-bold mt-1">${sum.detail || ""}</p>
+                  </div>
+                ` : `
+                  <div class="grid grid-cols-2 gap-2 text-center bg-slate-950/60 p-2.5 rounded-2xl border border-white/10">
+                    <div>
+                      <span class="text-[10px] font-black text-[#ffbe0b] block">🏎️ ERKEKLER OY</span>
+                      <span id="host-pen-boys-voted" class="font-display text-lg font-black text-white">0 / 0</span>
+                    </div>
+                    <div>
+                      <span class="text-[10px] font-black text-[#00d4ff] block">❄️ KIZLAR OY</span>
+                      <span id="host-pen-girls-voted" class="font-display text-lg font-black text-white">0 / 0</span>
+                    </div>
+                  </div>
+                `}
+              </div>
+
+              <div class="lg:col-span-7 glass rounded-3xl p-3 border border-lime-400/40">
+                <div class="relative w-full h-[300px] sm:h-[360px] rounded-2xl overflow-hidden bg-slate-950 border border-white/15">
+                  <canvas id="host-penalty-canvas" class="game-canvas"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>`;
+
+        const pCanvas = document.getElementById("host-penalty-canvas");
+        if (pCanvas) {
+          activeCanvasCleanup = mountPenaltyStadiumCanvas(pCanvas, {
+            shooterTeam, gkTeam, animate: isRev,
+            outcome: sum.outcome || "idle",
+            shotCorner: sum.shotCorner ?? 1,
+            gkCorner: sum.gkCorner ?? 1
+          });
+        }
+        if (!isRev) { startHostCountdown(() => hostRevealPenalty()); updateHostLiveMetrics(); }
+        return;
+      }
+
+      // --- STAGE 4: TYPED VAULT FINAL ---
+      if (status === "stage3_play" || status === "stage3_reveal") {
+        const isRev = status === "stage3_reveal";
+        const qObj = activeS3[roomState.qIndex];
+        const isLast = roomState.qIndex >= activeS3.length - 1;
+        badge.textContent = qObj.isBoss ? "👑 2X PUANLI PATRON SORUSU!" : `4. BÖLÜM • ŞİFRE ${roomState.qIndex + 1} / 5`;
+
+        container.innerHTML = `
+          <div class="glass rounded-3xl p-6 flex flex-col gap-5 border ${qObj.isBoss ? "border-amber-400 animate-glow" : "border-purple-400/50"}">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="px-3.5 py-1 rounded-xl ${qObj.isBoss ? "bg-amber-400 text-slate-950" : "bg-purple-500/30 text-purple-200"} font-black text-xs">
+                ${qObj.isBoss ? "👑 2X PUANLI PATRON SORUSU" : `ŞİFRE SORUSU ${roomState.qIndex + 1} / 5 • ŞIKSIZ`}
+              </span>
+              ${isRev ? `
+                <button onclick="${isLast ? "hostGo('podium')" : `hostStartStage3Question(${roomState.qIndex + 1})`}"
+                  class="btn-arcade px-6 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-rose-500 text-slate-950 font-black text-sm">
+                  ${isLast ? "🏆 ŞAMPİYONU AÇIKLA →" : `Sonraki Şifre (${roomState.qIndex + 2}/5) →`}
+                </button>
+              ` : `
+                <div class="flex items-center gap-2">
+                  <div class="px-3.5 py-1 rounded-xl bg-slate-900 border border-amber-400/50 font-display text-2xl font-black text-amber-400">⏱️ <span id="host-timer">25</span></div>
+                  <button onclick="hostRevealStage3()" class="btn-arcade px-4 py-2 rounded-xl bg-purple-400 text-slate-950 font-black text-xs">Şifreyi Aç</button>
+                </div>
+              `}
+            </div>
+
+            <h2 class="text-xl sm:text-3xl font-extrabold text-white leading-snug">${qObj.q}</h2>
+
+            ${isRev ? `
+              <div class="p-5 rounded-2xl bg-emerald-500/20 border border-emerald-400 text-center">
+                <span class="text-xs font-black text-emerald-300 uppercase">DOĞRU ŞİFRE</span>
+                <div class="font-display text-4xl font-black text-white mt-1">🔓 ${qObj.displayAnswer}</div>
+              </div>
+            ` : `
+              <div class="p-4 rounded-2xl bg-slate-950/70 border border-white/10 text-center">
+                <span class="text-xs font-black text-purple-300 uppercase">HARF İPUCU</span>
+                <div class="font-display text-2xl font-black text-amber-300 tracking-widest mt-1">${qObj.maskHint}</div>
+              </div>
+            `}
+
+            <div class="glass rounded-2xl p-4 border border-white/10">
+              <span class="text-[11px] font-black text-slate-300 uppercase block mb-2">CANLI ŞİFRE KIRANLAR</span>
+              <div id="host-s3-feed" class="flex flex-wrap gap-2"></div>
+            </div>
+          </div>`;
+
+        if (!isRev) { startHostCountdown(() => hostRevealStage3()); updateHostLiveMetrics(); }
+        else updateHostLiveMetrics();
+        return;
+      }
+
+      // --- PODIUM ---
+      if (status === "podium") {
+        badge.textContent = "🏆 ŞAMPİYONLUK TÖRENİ";
+        const st = computeScores();
+        const winner = st.boysTotal > st.girlsTotal ? "ERKEKLER" : st.girlsTotal > st.boysTotal ? "KIZLAR" : "BERABERE";
+        playSound("victory");
+        if (typeof confetti === "function") confetti({ particleCount: 150, spread: 100, origin: { y: 0.6 } });
+
+        container.innerHTML = `
+          <div class="glass rounded-3xl p-6 sm:p-8 flex flex-col items-center gap-6 border border-amber-400/60">
+            <div class="text-center">
+              <span class="text-5xl">🏆</span>
+              <h2 class="font-display text-3xl sm:text-5xl font-black text-amber-300 mt-2">
+                ${winner === "BERABERE" ? "DOSTLUK KAZANDI! BERABERE!" : `ŞAMPİYON: ${winner}!`}
+              </h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 w-full max-w-4xl">
+              <div class="glass-boys rounded-3xl p-5">
+                <div class="flex justify-between items-center mb-3">
+                  <h3 class="font-display text-2xl font-black text-[#ffbe0b]">🏎️ ERKEKLER</h3>
+                  <span class="font-display text-4xl font-black text-white">${st.boysTotal}</span>
+                </div>
+                <div class="space-y-1.5 text-sm text-slate-200">
+                  <div class="flex justify-between"><span>1. Bölüm Ortalaması:</span><strong>${st.boysS1Avg}</strong></div>
+                  <div class="flex justify-between"><span>2. Bölüm Labirent:</span><strong>${st.boysMaze}</strong></div>
+                  <div class="flex justify-between"><span>3. Bölüm Penaltı (${st.boysPenaltyNet >= 0 ? "+" : ""}${st.boysPenaltyNet}):</span><strong>${st.boysPenaltyPts >= 0 ? "+" : ""}${st.boysPenaltyPts}</strong></div>
+                  <div class="flex justify-between"><span>4. Bölüm Şifre Ortalaması:</span><strong>${st.boysS3Avg}</strong></div>
+                </div>
+              </div>
+
+              <div class="glass-girls rounded-3xl p-5">
+                <div class="flex justify-between items-center mb-3">
+                  <h3 class="font-display text-2xl font-black text-[#00d4ff]">❄️ KIZLAR</h3>
+                  <span class="font-display text-4xl font-black text-white">${st.girlsTotal}</span>
+                </div>
+                <div class="space-y-1.5 text-sm text-slate-200">
+                  <div class="flex justify-between"><span>1. Bölüm Ortalaması:</span><strong>${st.girlsS1Avg}</strong></div>
+                  <div class="flex justify-between"><span>2. Bölüm Labirent:</span><strong>${st.girlsMaze}</strong></div>
+                  <div class="flex justify-between"><span>3. Bölüm Penaltı (${st.girlsPenaltyNet >= 0 ? "+" : ""}${st.girlsPenaltyNet}):</span><strong>${st.girlsPenaltyPts >= 0 ? "+" : ""}${st.girlsPenaltyPts}</strong></div>
+                  <div class="flex justify-between"><span>4. Bölüm Şifre Ortalaması:</span><strong>${st.girlsS3Avg}</strong></div>
+                </div>
+              </div>
+            </div>
+
+            <button onclick="createHostRoom()" class="btn-arcade px-7 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 to-cyan-400 text-slate-950 font-display font-black text-base">
+              🔄 Yeni Sorularla Tekrar Oyna
+            </button>
+          </div>`;
+      }
+    }
+
+    // =========================================================================
+    // 10. PLAYER (MOBILE) SCREENS
+    // =========================================================================
+    function startPlayCountdown() {
+      clearInterval(playTimerId);
+      const tick = () => {
+        const el = document.getElementById("play-timer");
+        if (!el || !roomState) return;
+        const left = Math.max(0, Math.ceil((roomState.roundEndsAt - Date.now()) / 1000));
+        el.textContent = "⏱️ " + left;
+        if (left <= 0) clearInterval(playTimerId);
+      };
+      tick();
+      playTimerId = setInterval(tick, 300);
+    }
+
+    function renderPlayScreen() {
+      if (!roomState) return;
+      const container = document.getElementById("play-content");
+      const status = roomState.status;
+      const isBoy = myTeam === "boys";
+
+      // --- LOBBY ---
+      if (status === "lobby") {
+        container.innerHTML = `
+          <div class="glass rounded-3xl p-6 text-center flex flex-col items-center justify-center flex-1 gap-4">
+            <div class="w-32 h-28 animate-float">${isBoy ? getMcQueenSVG() : getAnnaSVG()}</div>
+            <h3 class="font-display text-2xl font-black text-white">Hazırsın, ${myPlayerName}!</h3>
+            <p class="text-xs text-slate-300">Öğretmen oyunu başlattığında ekranın otomatik açılacak.</p>
+          </div>`;
+        return;
+      }
+
+      // --- CHARACTER INTROS ---
+      if (status === "stage1_intro" || status === "stage2_intro" || status === "penalty_intro" || status === "stage3_intro") {
+        const dialogues = {
+          stage1_intro: isBoy
+            ? "Ka-Chow! 8 saniye boyunca 4 şeritte engellerden kaçıp Nitro Yıldızları topla. Bitişi geçince 4 saniyede doğru cevabı seç!"
+            : "Ekrana basılı tutup sağa-sola sürükleyerek nişan al, parmağını bırakınca oku fırlat! Doğru cevabın buz hedefini vur!",
+          stage2_intro: isBoy
+            ? "4 Yollu Gizem Labirenti! Takım olarak aynı koridora (A, B, C, D) oy verin. Çıkmaz sokağa girersek telafi sorusuyla çıkarız!"
+            : "Gizemli labirente giriyoruz! 4 yoldan doğrusuna oy ver (+150 puan). Çıkmaz sokağa düşersek telafi sorusuyla buzları eritiriz!",
+          penalty_intro: isBoy
+            ? "Penaltı Düellosu! 1. ve 3. turda ŞUTÖR, 2. ve 4. turda KALECİ biziz. Şutör bilir kaleci bilemezse GOOOL (+1), şutör bilemezse -1 puan!"
+            : "Penaltı Düellosu! 1. ve 3. turda KALECİ, 2. ve 4. turda ŞUTÖR biziz. Şutör bilir kaleci bilemezse GOOOL (+1), kaleci bilirse kurtarış (0)!",
+          stage3_intro: isBoy
+            ? "Büyük Final! Artık şık yok, doğru cevabı kendin yazacaksın. 5. soru 2X PUANLI PATRON SORUSU!"
+            : "Şifre Kırıcı Final! Harf ipuçlarına bakarak doğru cevabı yaz. 5. soruda 2X puanla kupayı alalım!"
+        };
+
+        container.innerHTML = `
+          <div class="${isBoy ? "glass-boys" : "glass-girls"} rounded-3xl p-6 text-center flex flex-col items-center justify-center flex-1 gap-4">
+            <div class="w-36 h-32 animate-float">${isBoy ? getMcQueenSVG() : getAnnaSVG()}</div>
+            <span class="px-3 py-1 rounded-full bg-slate-950/70 text-xs font-black ${isBoy ? "text-[#ffbe0b]" : "text-[#00d4ff]"}">
+              ${isBoy ? "ŞİMŞEK MCQUEEN (#95)" : "KARLAR ÜLKESİ • ANNA"}
+            </span>
+            <p class="text-sm font-bold text-white leading-relaxed">"${dialogues[status]}"</p>
+            <span class="text-xs text-slate-300 animate-pulse">Akıllı tahtadan başlama bekleniyor...</span>
+          </div>`;
+        return;
+      }
+
+      // --- STAGE 1 PLAY ---
+      if (status === "stage1_play") {
+        const qObj = activeS1[roomState.qIndex];
+        const lv = roomState.qIndex + 1;
+        container.innerHTML = `
+          <div class="flex flex-col gap-2 flex-1">
+            <div class="flex justify-between items-center px-1">
+              <span class="text-xs font-black ${isBoy ? "text-[#ffbe0b]" : "text-[#00d4ff]"}">SEVİYE ${lv} / 5</span>
+              <span id="play-timer" class="text-xs font-black text-amber-300">⏱️ 26</span>
+            </div>
+            <div id="play-s1-stage" class="flex-1 flex flex-col"></div>
+          </div>`;
+        startPlayCountdown();
+
+        const stageEl = document.getElementById("play-s1-stage");
+        const onFinishS1 = async (res) => {
+          const me = playersList.find(p => p.id === myPlayerId);
+          const newScore = (me?.stage1Score || 0) + res.points;
+          await dbSetAnswer(roomCode, `${roomState.roundId}_${myPlayerId}`, {
+            roundId: roomState.roundId, playerId: myPlayerId, playerName: myPlayerName, team: myTeam,
+            isCorrect: res.isCorrect, points: res.points, ts: Date.now()
+          });
+          await dbSetPlayer(roomCode, myPlayerId, { stage1Score: newScore });
+          stageEl.innerHTML = `
+            <div class="glass rounded-3xl p-6 text-center my-auto border ${res.isCorrect ? "border-emerald-400" : "border-rose-400"}">
+              <div class="text-5xl mb-2">${res.isCorrect ? "🎉" : "💥"}</div>
+              <h4 class="font-display text-2xl font-black text-white">${res.isCorrect ? "HARİKA!" : "KAÇIRDIN!"}</h4>
+              <p class="text-sm font-bold text-amber-300 mt-1">+${res.points} Puan Kazandın</p>
+              <p class="text-xs text-slate-400 mt-2">Diğer oyuncular bekleniyor...</p>
+            </div>`;
+        };
+
+        if (isBoy) activeCanvasCleanup = mountBoysRaceGame(stageEl, qObj, lv, onFinishS1);
+        else activeCanvasCleanup = mountGirlsArcheryGame(stageEl, qObj, lv, onFinishS1);
+        return;
+      }
+
+      // --- STAGE 2 PLAY & RECOVERY ---
+      if (status === "stage2_play" || status === "stage2_recovery") {
+        const isRec = status === "stage2_recovery";
+        const qObj = isRec ? activeS2Rec[(roomState.recoveryIndex || 0) % activeS2Rec.length] : activeS2[roomState.qIndex];
+        const lockedOut = isRec && ((isBoy && !roomState.boysInDeadEnd) || (!isBoy && !roomState.girlsInDeadEnd));
+
+        if (lockedOut) {
+          container.innerHTML = `
+            <div class="glass rounded-3xl p-6 text-center my-auto border border-emerald-400/50">
+              <div class="text-5xl mb-2">😎</div>
+              <h4 class="font-display text-xl font-black text-emerald-300">Sizin Takım Güvende!</h4>
+              <p class="text-xs text-slate-300 mt-1">Diğer takım çıkmaz sokaktan çıkmak için telafi sorusu çözüyor.</p>
+            </div>`;
+          return;
+        }
+
+        container.innerHTML = `
+          <div class="flex flex-col gap-2.5 flex-1">
+            <div class="glass rounded-2xl p-3 border ${isRec ? "border-rose-400" : "border-emerald-400/50"}">
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-xs font-black ${isRec ? "text-rose-300" : "text-emerald-300"}">${isRec ? "⚠️ ÇIKMAZ SOKAK TELAFİ" : `🧭 LABİRENT ODASI ${roomState.qIndex + 1}/5`}</span>
+                <span id="play-timer" class="text-xs font-black text-amber-300">⏱️ 25</span>
+              </div>
+              <p class="text-xs sm:text-sm font-bold text-white">${qObj.q}</p>
+            </div>
+            <div id="play-s2-btns" class="grid grid-cols-1 gap-2 my-auto">
+              ${qObj.options.map((opt, i) => `
+                <button data-choice="${i}" class="s2-vote-btn btn-arcade w-full p-3.5 rounded-2xl ${CHOICE_META[i].bg} border ${CHOICE_META[i].border} text-left flex items-center gap-3">
+                  <span class="w-9 h-9 rounded-xl ${CHOICE_META[i].badge} text-slate-950 font-black text-lg flex items-center justify-center shrink-0">${CHOICE_META[i].key}</span>
+                  <span class="font-extrabold text-white text-sm">${opt}</span>
+                </button>`).join("")}
+            </div>
+          </div>`;
+
+        startPlayCountdown();
+        container.querySelectorAll(".s2-vote-btn").forEach(btn => {
+          btn.onclick = async () => {
+            playSound("click");
+            const idx = parseInt(btn.getAttribute("data-choice"), 10);
+            document.getElementById("play-s2-btns").innerHTML = `
+              <div class="glass rounded-3xl p-6 text-center border border-emerald-400/50">
+                <div class="text-4xl mb-2">🧭</div>
+                <h4 class="font-black text-lg text-white">${CHOICE_META[idx].key} Yoluna Oy Verdin!</h4>
+                <p class="text-xs text-slate-300 mt-1">Tahtadaki labirentte oylar canlı toplanıyor.</p>
+              </div>`;
+            await dbSetAnswer(roomCode, `${roomState.roundId}_${myPlayerId}`, {
+              roundId: roomState.roundId, playerId: myPlayerId, playerName: myPlayerName, team: myTeam, choice: idx, ts: Date.now()
+            });
+          };
+        });
+        return;
+      }
+
+      // --- STAGE 3: PENALTY DUEL PLAY ---
+      if (status === "penalty_play") {
+        const turnIdx = roomState.qIndex || 0;
+        const qObj = activePenalty[turnIdx % activePenalty.length];
+        const shooterTeam = turnIdx % 2 === 0 ? "boys" : "girls";
+        const amShooter = myTeam === shooterTeam;
+        let chosenCorner = 1;
+
+        container.innerHTML = `
+          <div class="flex flex-col gap-2.5 flex-1">
+            <div class="glass rounded-2xl p-3 border ${amShooter ? "border-amber-400/60" : "border-cyan-400/60"}">
+              <div class="flex justify-between items-center mb-1.5">
+                <span class="px-2.5 py-0.5 rounded-lg ${amShooter ? "bg-amber-400 text-slate-950" : "bg-cyan-400 text-slate-950"} font-black text-xs">
+                  ${amShooter ? "⚽ SEN ŞUTÖRSÜN! (Gol için bil!)" : "🧤 SEN KALECİSİN! (Kurtarmak için bil!)"}
+                </span>
+                <span id="play-timer" class="text-xs font-black text-amber-300">⏱️ 25</span>
+              </div>
+              <p class="text-xs sm:text-sm font-bold text-white leading-snug">${qObj.q}</p>
+            </div>
+
+            <div class="glass rounded-2xl p-2.5 border border-white/10">
+              <span class="text-[10px] font-black text-slate-300 uppercase block mb-1.5 text-center">
+                ${amShooter ? "🎯 Şut Köşeni Seç:" : "🧤 Uçacağın Köşeyi Seç:"}
+              </span>
+              <div class="grid grid-cols-3 gap-2">
+                ${["⬅️ SOL", "⬆️ ORTA", "SAĞ ➡️"].map((lbl, cIdx) => `
+                  <button type="button" data-corner="${cIdx}" class="pen-corner-btn py-2 rounded-xl text-xs font-black border transition ${cIdx === 1 ? "bg-lime-400 text-slate-950 border-lime-300" : "bg-slate-800 text-slate-300 border-white/10"}">${lbl}</button>
+                `).join("")}
+              </div>
+            </div>
+
+            <div id="play-pen-btns" class="grid grid-cols-1 gap-2 my-auto">
+              ${qObj.options.map((opt, i) => `
+                <button data-choice="${i}" class="pen-ans-btn btn-arcade w-full p-3 rounded-2xl ${CHOICE_META[i].bg} border ${CHOICE_META[i].border} text-left flex items-center gap-3">
+                  <span class="w-9 h-9 rounded-xl ${CHOICE_META[i].badge} text-slate-950 font-black text-lg flex items-center justify-center shrink-0">${CHOICE_META[i].key}</span>
+                  <span class="font-extrabold text-white text-sm">${opt}</span>
+                </button>`).join("")}
+            </div>
+          </div>`;
+
+        startPlayCountdown();
+        container.querySelectorAll(".pen-corner-btn").forEach(btn => {
+          btn.onclick = () => {
+            playSound("click");
+            chosenCorner = parseInt(btn.getAttribute("data-corner"), 10);
+            container.querySelectorAll(".pen-corner-btn").forEach(b => {
+              const active = parseInt(b.getAttribute("data-corner"), 10) === chosenCorner;
+              b.className = `pen-corner-btn py-2 rounded-xl text-xs font-black border transition ${active ? "bg-lime-400 text-slate-950 border-lime-300" : "bg-slate-800 text-slate-300 border-white/10"}`;
+            });
+          };
+        });
+
+        container.querySelectorAll(".pen-ans-btn").forEach(btn => {
+          btn.onclick = async () => {
+            playSound("click");
+            const idx = parseInt(btn.getAttribute("data-choice"), 10);
+            document.getElementById("play-pen-btns").innerHTML = `
+              <div class="glass rounded-3xl p-6 text-center border border-lime-400/50">
+                <div class="text-4xl mb-2">${amShooter ? "⚽" : "🧤"}</div>
+                <h4 class="font-black text-lg text-white">${CHOICE_META[idx].key} Şıkkını Seçtin!</h4>
+                <p class="text-xs text-slate-300 mt-1">Düdük çalınca şut akıllı tahtada çekilecek!</p>
+              </div>`;
+            await dbSetAnswer(roomCode, `${roomState.roundId}_${myPlayerId}`, {
+              roundId: roomState.roundId, playerId: myPlayerId, playerName: myPlayerName, team: myTeam, choice: idx, corner: chosenCorner, ts: Date.now()
+            });
+          };
+        });
+        return;
+      }
+
+      // --- STAGE 4: TYPED VAULT PLAY ---
+      if (status === "stage3_play") {
+        const qObj = activeS3[roomState.qIndex];
+        let usedHint = false;
+
+        container.innerHTML = `
+          <div class="flex flex-col gap-3 flex-1 justify-center">
+            <div class="glass rounded-2xl p-4 border ${qObj.isBoss ? "border-amber-400" : "border-purple-400/60"}">
+              <div class="flex justify-between items-center mb-2">
+                <span class="text-xs font-black ${qObj.isBoss ? "text-amber-300" : "text-purple-300"}">${qObj.isBoss ? "👑 2X PATRON SORUSU" : `🔐 ŞİFRE ${roomState.qIndex + 1}/5`}</span>
+                <span id="play-timer" class="text-xs font-black text-amber-300">⏱️ 25</span>
+              </div>
+              <p class="text-sm font-bold text-white leading-snug">${qObj.q}</p>
+              <div class="mt-2.5 text-center text-xs font-black text-amber-300 tracking-widest">${qObj.maskHint}</div>
+              <div id="play-hint-text" class="hidden mt-1.5 text-center text-xs font-bold text-cyan-300">${qObj.firstLetterHint}</div>
+            </div>
+
+            <div id="play-s3-form" class="flex flex-col gap-2.5">
+              <input id="play-vault-input" type="text" autocomplete="off" placeholder="Cevabı buraya yaz..."
+                class="w-full px-4 py-3.5 rounded-2xl bg-slate-900 border border-white/25 text-white font-bold text-center text-lg focus:outline-none focus:border-amber-400" />
+              <div class="grid grid-cols-3 gap-2">
+                <button id="play-hint-btn" type="button" class="btn-arcade py-3 rounded-xl bg-slate-800 border border-cyan-400/40 text-cyan-300 font-black text-xs">💡 İpucu (-20)</button>
+                <button id="play-vault-submit" type="button" class="col-span-2 btn-arcade py-3 rounded-xl bg-gradient-to-r from-amber-400 to-rose-500 text-slate-950 font-display font-black text-base">ŞİFREYİ GÖNDER 🔓</button>
+              </div>
+            </div>
+          </div>`;
+
+        startPlayCountdown();
+        document.getElementById("play-hint-btn").onclick = () => {
+          usedHint = true;
+          document.getElementById("play-hint-text").classList.remove("hidden");
+          document.getElementById("play-hint-btn").disabled = true;
+          document.getElementById("play-hint-btn").classList.add("opacity-40");
+        };
+
+        document.getElementById("play-vault-submit").onclick = async () => {
+          const val = document.getElementById("play-vault-input").value;
+          const ok = checkTypedAnswer(val, qObj);
+          const mult = qObj.isBoss ? 2 : 1;
+          const pts = ok ? Math.max(40, (100 - (usedHint ? 20 : 0))) * mult : 0;
+          playSound(ok ? "correct" : "wrong");
+
+          const me = playersList.find(p => p.id === myPlayerId);
+          await dbSetAnswer(roomCode, `${roomState.roundId}_${myPlayerId}`, {
+            roundId: roomState.roundId, playerId: myPlayerId, playerName: myPlayerName, team: myTeam, isCorrect: ok, points: pts, ts: Date.now()
+          });
+          await dbSetPlayer(roomCode, myPlayerId, { stage3Score: (me?.stage3Score || 0) + pts });
+
+          document.getElementById("play-s3-form").innerHTML = `
+            <div class="glass rounded-2xl p-5 text-center border ${ok ? "border-emerald-400" : "border-rose-400"}">
+              <div class="text-4xl mb-1">${ok ? "🔓" : "🔒"}</div>
+              <h4 class="font-display text-xl font-black text-white">${ok ? `DOĞRU! +${pts} Puan` : "YANLIŞ ŞİFRE!"}</h4>
+              <p class="text-xs text-slate-300 mt-1">Akıllı tahtaya bak!</p>
+            </div>`;
+        };
+        return;
+      }
+
+      // --- WAITING / REVEAL / PODIUM ---
+      container.innerHTML = `
+        <div class="glass rounded-3xl p-6 text-center flex flex-col items-center justify-center flex-1 gap-3">
+          <div class="text-5xl">${status === "podium" ? "🏆" : "📺"}</div>
+          <h4 class="font-display text-2xl font-black text-white">${status === "podium" ? "Oyun Bitti!" : "Akıllı Tahtaya Bak!"}</h4>
+          <p class="text-xs text-slate-300">${status === "podium" ? "Şampiyonluk töreni tahtada!" : "Sonuçlar ve puanlar tahtada açıklanıyor."}</p>
+        </div>`;
+    }
+
+    // =========================================================================
+    // 11. MINI GAME 1A: BOYS 4-LANE RACE (8s DRIVE + 4s FAST ANSWER, LV 1-5)
+    // =========================================================================
+    function mountBoysRaceGame(hostEl, qObj, level, onComplete) {
+      hostEl.innerHTML = `
+        <div class="relative w-full h-[360px] sm:h-[400px] rounded-2xl overflow-hidden bg-slate-950 border border-[#ff2a4b]/50 flex flex-col">
+          <canvas id="boys-race-canvas" class="game-canvas"></canvas>
+          <!-- Touch Lane Controls -->
+          <div class="absolute bottom-2 inset-x-2 grid grid-cols-2 gap-2 pointer-events-auto">
+            <button id="race-left-btn" class="py-3 rounded-xl bg-slate-900/75 border border-white/20 text-white font-black text-lg active:bg-[#ff2a4b]/60">⬅️ SOL</button>
+            <button id="race-right-btn" class="py-3 rounded-xl bg-slate-900/75 border border-white/20 text-white font-black text-lg active:bg-[#ff2a4b]/60">SAĞ ➡️</button>
+          </div>
+          <!-- 4-Second Quick Answer Overlay (Hidden during 8s drive) -->
+          <div id="race-quiz-overlay" class="hidden absolute inset-0 bg-slate-950/95 p-3.5 flex-col justify-between z-20">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black text-[#ffbe0b]">🏁 BİTİŞİ GEÇTİN! HIZLI CEVAP!</span>
+              <span id="race-ans-timer" class="px-3 py-1 rounded-xl bg-rose-500 text-white font-display font-black text-lg">4.0</span>
+            </div>
+            <p class="text-sm font-extrabold text-white leading-snug my-1">${qObj.q}</p>
+            <div class="grid grid-cols-1 gap-2">
+              ${qObj.options.map((opt, i) => `
+                <button data-idx="${i}" class="race-opt-btn btn-arcade p-2.5 rounded-xl ${CHOICE_META[i].bg} border ${CHOICE_META[i].border} text-left flex items-center gap-2.5">
+                  <span class="w-7 h-7 rounded-lg ${CHOICE_META[i].badge} text-slate-950 font-black text-xs flex items-center justify-center shrink-0">${CHOICE_META[i].key}</span>
+                  <span class="text-xs sm:text-sm font-bold text-white">${opt}</span>
+                </button>`).join("")}
+            </div>
+          </div>
+        </div>`;
+
+      const canvas = document.getElementById("boys-race-canvas");
+      const ctx = canvas.getContext("2d");
+      const wrap = canvas.parentElement;
+      let W = 360, H = 360;
+      const resize = () => { W = canvas.width = wrap.clientWidth || 360; H = canvas.height = wrap.clientHeight || 360; };
+      resize();
+      window.addEventListener("resize", resize);
+
+      let lane = 1; // 0..3
+      let stars = 0;
+      let crashes = 0;
+      let finished = false;
+      let phase = "drive";
+      let driveTime = 8.0;
+      let lastTs = performance.now();
+      let roadOff = 0;
+      let rafId = null;
+      let ansTimerId = null;
+
+      const speed = 220 + level * 52;
+      const spawnRate = Math.max(0.42, 0.95 - level * 0.11);
+      let spawnAcc = 0;
+      const items = []; // { lane, y, type: "obs" | "star" }
+
+      const moveLeft = () => { if (phase === "drive" && lane > 0) { lane--; playSound("click"); } };
+      const moveRight = () => { if (phase === "drive" && lane < 3) { lane++; playSound("click"); } };
+
+      document.getElementById("race-left-btn").onclick = moveLeft;
+      document.getElementById("race-right-btn").onclick = moveRight;
+      const onKey = (e) => {
+        if (e.key === "ArrowLeft" || e.key === "a") moveLeft();
+        if (e.key === "ArrowRight" || e.key === "d") moveRight();
+      };
+      window.addEventListener("keydown", onKey);
+
+      function startAnswerPhase() {
+        phase = "quiz";
+        const ov = document.getElementById("race-quiz-overlay");
+        ov.classList.remove("hidden");
+        ov.classList.add("flex");
+        let rem = 4.0;
+        const tEl = document.getElementById("race-ans-timer");
+
+        const finishQuiz = (pickedIdx) => {
+          if (finished) return;
+          finished = true;
+          clearInterval(ansTimerId);
+          const isCorrect = pickedIdx === qObj.correct;
+          const pts = (isCorrect ? 100 : 0) + stars * 15;
+          playSound(isCorrect ? "correct" : "wrong");
+          onComplete({ isCorrect, points: pts, stars, crashes });
+        };
+
+        ov.querySelectorAll(".race-opt-btn").forEach(btn => {
+          btn.onclick = () => finishQuiz(parseInt(btn.getAttribute("data-idx"), 10));
+        });
+
+        ansTimerId = setInterval(() => {
+          rem = Math.max(0, rem - 0.1);
+          if (tEl) tEl.textContent = rem.toFixed(1);
+          if (rem <= 0) finishQuiz(-1);
+        }, 100);
+      }
+
+      function loop(now) {
+        if (finished) return;
+        const dt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+
+        if (phase === "drive") {
+          driveTime -= dt;
+          roadOff = (roadOff + speed * dt) % 40;
+          spawnAcc += dt;
+          if (spawnAcc >= spawnRate) {
+            spawnAcc = 0;
+            const isStar = Math.random() < 0.38;
+            items.push({ lane: Math.floor(Math.random() * 4), y: -30, type: isStar ? "star" : "obs" });
+          }
+
+          const laneW = W / 4;
+          const carY = H - 96;
+          for (let i = items.length - 1; i >= 0; i--) {
+            items[i].y += speed * dt;
+            if (items[i].lane === lane && Math.abs(items[i].y - carY) < 34) {
+              if (items[i].type === "star") { stars++; playSound("star"); }
+              else { crashes++; playSound("wrong"); }
+              items.splice(i, 1);
+            } else if (items[i].y > H + 40) {
+              items.splice(i, 1);
+            }
+          }
+
+          // Draw Road
+          ctx.fillStyle = "#111827";
+          ctx.fillRect(0, 0, W, H);
+          ctx.strokeStyle = "rgba(255,255,255,0.22)";
+          ctx.setLineDash([20, 20]);
+          ctx.lineDashOffset = -roadOff;
+          ctx.lineWidth = 3;
+          for (let l = 1; l < 4; l++) {
+            ctx.beginPath(); ctx.moveTo(l * laneW, 0); ctx.lineTo(l * laneW, H); ctx.stroke();
+          }
+          ctx.setLineDash([]);
+
+          // Draw Items
+          items.forEach(it => {
+            const ix = it.lane * laneW + laneW / 2;
+            if (it.type === "star") {
+              ctx.fillStyle = "#fbbf24";
+              ctx.beginPath(); ctx.arc(ix, it.y, 13, 0, Math.PI * 2); ctx.fill();
+              ctx.fillStyle = "#0f172a"; ctx.font = "900 14px sans-serif"; ctx.textAlign = "center";
+              ctx.fillText("★", ix, it.y + 5);
+            } else {
+              ctx.fillStyle = "#ef4444";
+              ctx.beginPath(); ctx.roundRect(ix - 18, it.y - 14, 36, 28, 6); ctx.fill();
+              ctx.fillStyle = "#ffffff"; ctx.font = "900 14px sans-serif"; ctx.textAlign = "center";
+              ctx.fillText("🚧", ix, it.y + 5);
+            }
+          });
+
+          // Draw Player Car (#95)
+          const cx = lane * laneW + laneW / 2;
+          ctx.fillStyle = "#ff2a4b";
+          ctx.beginPath(); ctx.roundRect(cx - 18, carY - 26, 36, 52, 10); ctx.fill();
+          ctx.fillStyle = "#fef08a";
+          ctx.fillRect(cx - 12, carY - 22, 8, 6);
+          ctx.fillRect(cx + 4, carY - 22, 8, 6);
+          ctx.fillStyle = "#ffffff"; ctx.font = "900 13px Outfit, sans-serif"; ctx.textAlign = "center";
+          ctx.fillText("95", cx, carY + 8);
+
+          // HUD
+          ctx.fillStyle = "rgba(15,23,42,0.8)";
+          ctx.beginPath(); ctx.roundRect(10, 10, W - 20, 34, 10); ctx.fill();
+          ctx.fillStyle = "#ffbe0b"; ctx.font = "900 13px Inter, sans-serif"; ctx.textAlign = "left";
+          ctx.fillText(`★ Nitro: +${stars * 15}`, 22, 32);
+          ctx.fillStyle = "#ffffff"; ctx.textAlign = "right";
+          ctx.fillText(`🏁 Bitiş: ${Math.max(0, driveTime).toFixed(1)}s`, W - 22, 32);
+
+          if (driveTime <= 0) startAnswerPhase();
+        }
+        rafId = requestAnimationFrame(loop);
+      }
+      rafId = requestAnimationFrame(loop);
+
+      return () => {
+        finished = true;
+        clearInterval(ansTimerId);
+        if (rafId) cancelAnimationFrame(rafId);
+        window.removeEventListener("resize", resize);
+        window.removeEventListener("keydown", onKey);
+      };
+    }
+
+    // =========================================================================
+    // 12. MINI GAME 1B: GIRLS DRAG-AND-RELEASE ARCHERY (LV 1-5)
+    // =========================================================================
+    function mountGirlsArcheryGame(hostEl, qObj, level, onComplete) {
+      hostEl.innerHTML = `
+        <div class="flex flex-col gap-2 flex-1">
+          <div class="glass rounded-xl p-2.5 border border-[#00d4ff]/40">
+            <p class="text-xs font-extrabold text-white leading-snug">${qObj.q}</p>
+            <div class="grid grid-cols-2 gap-1 mt-1.5 text-[11px] font-bold text-slate-200">
+              ${qObj.options.map((o, i) => `<div><span class="text-[#00d4ff] font-black">${CHOICE_META[i].key}:</span> ${o}</div>`).join("")}
+            </div>
+          </div>
+          <div class="relative w-full h-[290px] sm:h-[320px] rounded-2xl overflow-hidden bg-slate-950 border border-[#00d4ff]/50">
+            <canvas id="girls-archery-canvas" class="game-canvas"></canvas>
+          </div>
+        </div>`;
+
+      const canvas = document.getElementById("girls-archery-canvas");
+      const ctx = canvas.getContext("2d");
+      const wrap = canvas.parentElement;
+      let W = 360, H = 300;
+      const resize = () => { W = canvas.width = wrap.clientWidth || 360; H = canvas.height = wrap.clientHeight || 300; };
+      resize();
+      window.addEventListener("resize", resize);
+
+      let finished = false, rafId = null, t = 0;
+      let isDragging = false;
+      let aimAngle = -Math.PI / 2; // straight up
+      let arrow = null; // { x, y, vx, vy }
+      let shots = 0;
+
+      const targetSpeed = 0.6 + level * 0.45;
+      const shieldSpeed = 1.1 + level * 0.55;
+
+      const updateAimFromClientX = (clientX) => {
+        const rect = canvas.getBoundingClientRect();
+        const relX = (clientX - rect.left) / rect.width; // 0..1
+        const norm = Math.max(-1, Math.min(1, (relX - 0.5) * 2.1));
+        aimAngle = -Math.PI / 2 + norm * 0.72;
+      };
+
+      const onDown = (e) => {
+        if (arrow || finished) return;
+        isDragging = true;
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        updateAimFromClientX(cx);
+      };
+      const onMove = (e) => {
+        if (!isDragging || finished) return;
+        const cx = e.touches ? e.touches[0].clientX : e.clientX;
+        updateAimFromClientX(cx);
+      };
+      const onUp = () => {
+        if (!isDragging || arrow || finished) return;
+        isDragging = false;
+        shots++;
+        playSound("shoot");
+        arrow = { x: W / 2, y: H - 36, vx: Math.cos(aimAngle) * 520, vy: Math.sin(aimAngle) * 520 };
+      };
+
+      canvas.addEventListener("mousedown", onDown);
+      window.addEventListener("mousemove", onMove);
+      window.addEventListener("mouseup", onUp);
+      canvas.addEventListener("touchstart", onDown, { passive: true });
+      window.addEventListener("touchmove", onMove, { passive: true });
+      window.addEventListener("touchend", onUp);
+
+      let lastTs = performance.now();
+      function loop(now) {
+        if (finished) return;
+        const dt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+        t += dt;
+
+        // Background
+        const bg = ctx.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, "#082f49");
+        bg.addColorStop(1, "#0f172a");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, W, H);
+
+        // 4 Moving Ice Targets (A, B, C, D)
+        const targets = [0, 1, 2, 3].map(i => {
+          const baseX = (W / 4) * i + W / 8;
+          const sway = Math.sin(t * targetSpeed + i * 1.4) * (10 + level * 4);
+          return { i, x: Math.max(26, Math.min(W - 26, baseX + sway)), y: 52, r: 22 };
+        });
+
+        targets.forEach(tg => {
+          ctx.beginPath(); ctx.arc(tg.x, tg.y, tg.r, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(56, 189, 248, 0.25)"; ctx.fill();
+          ctx.lineWidth = 3; ctx.strokeStyle = "#38bdf8"; ctx.stroke();
+          ctx.fillStyle = "#ffffff"; ctx.font = "900 18px Outfit, sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(CHOICE_META[tg.i].key, tg.x, tg.y + 6);
+        });
+
+        // Patrolling Ice Shield
+        const shieldW = 52 + level * 8;
+        const shieldX = W / 2 + Math.sin(t * shieldSpeed) * (W * 0.34);
+        const shieldY = H * 0.48;
+        ctx.fillStyle = "rgba(186, 230, 253, 0.85)";
+        ctx.beginPath(); ctx.roundRect(shieldX - shieldW / 2, shieldY - 7, shieldW, 14, 7); ctx.fill();
+
+        // Laser Aim Line while dragging
+        const bowX = W / 2, bowY = H - 32;
+        if (isDragging && !arrow) {
+          ctx.save();
+          ctx.strokeStyle = "rgba(0, 212, 255, 0.85)";
+          ctx.setLineDash([7, 7]);
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.moveTo(bowX, bowY);
+          ctx.lineTo(bowX + Math.cos(aimAngle) * 260, bowY + Math.sin(aimAngle) * 260);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Bow
+        ctx.save();
+        ctx.translate(bowX, bowY);
+        ctx.rotate(aimAngle + Math.PI / 2);
+        ctx.strokeStyle = "#38bdf8";
+        ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(0, 6, 22, Math.PI, 0); ctx.stroke();
+        ctx.restore();
+
+        // Hint text
+        if (!arrow && !isDragging) {
+          ctx.fillStyle = "rgba(255,255,255,0.75)";
+          ctx.font = "700 12px Inter, sans-serif"; ctx.textAlign = "center";
+          ctx.fillText("👆 Basılı tut, sağa-sola sürükle ve bırak!", W / 2, H - 8);
+        }
+
+        // Arrow Flight & Collision
+        if (arrow) {
+          arrow.x += arrow.vx * dt;
+          arrow.y += arrow.vy * dt;
+
+          ctx.strokeStyle = "#fde047";
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.moveTo(arrow.x, arrow.y);
+          ctx.lineTo(arrow.x - arrow.vx * 0.035, arrow.y - arrow.vy * 0.035);
+          ctx.stroke();
+
+          // Shield hit
+          if (Math.abs(arrow.y - shieldY) < 12 && Math.abs(arrow.x - shieldX) < shieldW / 2) {
+            playSound("bounce");
+            arrow = null;
+          } else {
+            // Target hit
+            for (const tg of targets) {
+              const dist = Math.hypot(arrow.x - tg.x, arrow.y - tg.y);
+              if (dist < tg.r + 5) {
+                finished = true;
+                const isCorrect = tg.i === qObj.correct;
+                const pts = isCorrect ? (shots === 1 ? 120 : 100) : 0;
+                playSound(isCorrect ? "correct" : "wrong");
+                onComplete({ isCorrect, points: pts, shots });
+                return;
+              }
+            }
+            if (arrow && (arrow.y < -20 || arrow.x < -20 || arrow.x > W + 20)) arrow = null;
+          }
+        }
+
+        rafId = requestAnimationFrame(loop);
+      }
+      rafId = requestAnimationFrame(loop);
+
+      return () => {
+        finished = true;
+        if (rafId) cancelAnimationFrame(rafId);
+        window.removeEventListener("resize", resize);
+        canvas.removeEventListener("mousedown", onDown);
+        window.removeEventListener("mousemove", onMove);
+        window.removeEventListener("mouseup", onUp);
+        canvas.removeEventListener("touchstart", onDown);
+        window.removeEventListener("touchmove", onMove);
+        window.removeEventListener("touchend", onUp);
+      };
+    }
+
+    // =========================================================================
+    // 13. PENALTY STADIUM ANIMATED HTML5 CANVAS (NIGHT STADIUM, GOAL, GK, BALL)
+    // =========================================================================
+    function mountPenaltyStadiumCanvas(canvas, opts) {
+      const ctx = canvas.getContext("2d");
+      const wrap = canvas.parentElement;
+      let W = 480, H = 320;
+      const resize = () => { W = canvas.width = wrap.clientWidth || 480; H = canvas.height = wrap.clientHeight || 320; };
+      resize();
+      window.addEventListener("resize", resize);
+
+      let progress = 0, running = true, rafId = null;
+      const cornerXRatio = [0.33, 0.50, 0.67];
+      const shooterColor = opts.shooterTeam === "boys" ? "#ff2a4b" : "#00d4ff";
+      const gkColor = opts.gkTeam === "boys" ? "#ff2a4b" : "#00d4ff";
+
+      if (opts.animate) playSound("kick");
+
+      function draw() {
+        if (!running) return;
+        if (opts.animate && progress < 1) progress = Math.min(1, progress + 0.024);
+
+        // Night sky
+        const sky = ctx.createLinearGradient(0, 0, 0, H * 0.45);
+        sky.addColorStop(0, "#040814");
+        sky.addColorStop(1, "#102042");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, W, H * 0.45);
+
+        // Stadium Floodlights
+        [[W * 0.14, 24], [W * 0.86, 24]].forEach(([fx, fy]) => {
+          const glow = ctx.createRadialGradient(fx, fy, 4, fx, fy, 75);
+          glow.addColorStop(0, "rgba(255, 250, 205, 0.85)");
+          glow.addColorStop(1, "rgba(255, 250, 205, 0)");
+          ctx.fillStyle = glow;
+          ctx.beginPath(); ctx.arc(fx, fy, 75, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#fef9c3";
+          ctx.fillRect(fx - 14, fy - 5, 28, 10);
+        });
+
+        // Green Pitch with Stripes
+        const pitchY = H * 0.42;
+        ctx.fillStyle = "#15803d";
+        ctx.fillRect(0, pitchY, W, H - pitchY);
+        ctx.fillStyle = "rgba(255,255,255,0.06)";
+        for (let i = 0; i < 6; i += 2) ctx.fillRect(0, pitchY + i * ((H - pitchY) / 6), W, (H - pitchY) / 6);
+
+        // Penalty Box
+        ctx.strokeStyle = "rgba(255,255,255,0.65)";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(W * 0.14, pitchY + 12, W * 0.72, H * 0.34);
+        ctx.beginPath(); ctx.arc(W * 0.5, H * 0.83, 4, 0, Math.PI * 2); ctx.fillStyle = "#fff"; ctx.fill();
+
+        // Goal & Net
+        const gW = W * 0.54, gH = H * 0.30;
+        const gX = (W - gW) / 2, gY = pitchY - gH + 14;
+        ctx.fillStyle = "rgba(15, 23, 42, 0.42)";
+        ctx.fillRect(gX, gY, gW, gH);
+        ctx.strokeStyle = "rgba(255,255,255,0.22)";
+        ctx.lineWidth = 1;
+        for (let x = gX; x <= gX + gW; x += 16) { ctx.beginPath(); ctx.moveTo(x, gY); ctx.lineTo(x, gY + gH); ctx.stroke(); }
+        for (let y = gY; y <= gY + gH; y += 14) { ctx.beginPath(); ctx.moveTo(gX, y); ctx.lineTo(gX + gW, y); ctx.stroke(); }
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 5;
+        ctx.strokeRect(gX, gY, gW, gH);
+
+        // Goalkeeper
+        const gkStartX = W * 0.5;
+        const gkEndX = W * cornerXRatio[opts.gkCorner ?? 1];
+        const gkX = gkStartX + (gkEndX - gkStartX) * Math.min(1, progress * 1.25);
+        const gkY = pitchY + 4 - Math.sin(progress * Math.PI) * 18;
+
+        ctx.save();
+        ctx.translate(gkX, gkY);
+        if (opts.animate && opts.gkCorner !== 1) ctx.rotate((opts.gkCorner === 0 ? -0.55 : 0.55) * progress);
+        ctx.fillStyle = gkColor;
+        ctx.beginPath(); ctx.roundRect(-12, -26, 24, 30, 8); ctx.fill();
+        ctx.fillStyle = "#fed7aa";
+        ctx.beginPath(); ctx.arc(0, -35, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#ffbe0b";
+        ctx.beginPath(); ctx.arc(-18, -16, 6, 0, Math.PI * 2); ctx.arc(18, -16, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // Shooter
+        const shX = W * 0.44, shY = H * 0.85;
+        ctx.fillStyle = shooterColor;
+        ctx.beginPath(); ctx.roundRect(shX - 11, shY - 28, 22, 28, 7); ctx.fill();
+        ctx.fillStyle = "#fed7aa";
+        ctx.beginPath(); ctx.arc(shX, shY - 36, 8.5, 0, Math.PI * 2); ctx.fill();
+
+        // Ball Trajectory
+        const bStartX = W * 0.5, bStartY = H * 0.83;
+        let bEndX = W * cornerXRatio[opts.shotCorner ?? 1];
+        let bEndY = gY + gH * 0.45;
+        if (opts.outcome === "miss") {
+          bEndX = opts.shotCorner === 0 ? gX - 35 : opts.shotCorner === 2 ? gX + gW + 35 : W * 0.5;
+          bEndY = gY - 28;
+        } else if (opts.outcome === "save") {
+          bEndX = gkEndX;
+          bEndY = pitchY - 8;
+        }
+
+        const bx = bStartX + (bEndX - bStartX) * progress;
+        const by = bStartY + (bEndY - bStartY) * progress - Math.sin(progress * Math.PI) * 38;
+        const br = 12 - progress * 4.5;
+
+        ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2);
+        ctx.fillStyle = "#ffffff"; ctx.fill();
+        ctx.lineWidth = 2; ctx.strokeStyle = "#0f172a"; ctx.stroke();
+
+        // Outcome Banner
+        if (opts.animate && progress >= 0.95) {
+          ctx.fillStyle = "rgba(9, 13, 31, 0.82)";
+          ctx.beginPath(); ctx.roundRect(W * 0.14, H * 0.48, W * 0.72, 46, 14); ctx.fill();
+          ctx.font = "900 20px Outfit, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillStyle = opts.outcome === "goal" ? "#34d399" : opts.outcome === "save" ? "#38bdf8" : "#fb7185";
+          const txt = opts.outcome === "goal" ? "⚽ GOOOOL! (+1 PUAN)" : opts.outcome === "save" ? "🧤 KURTARIŞ! (0 PUAN)" : "❌ AUT! GOL YOK (-1 PUAN)";
+          ctx.fillText(txt, W * 0.5, H * 0.48 + 30);
+        }
+
+        rafId = requestAnimationFrame(draw);
+      }
+      rafId = requestAnimationFrame(draw);
+      return () => { running = false; if (rafId) cancelAnimationFrame(rafId); window.removeEventListener("resize", resize); };
+    }
+
+    // =========================================================================
+    // 14. 5 WORKING QUICK DEMO PREVIEWS
+    // =========================================================================
+    window.closeDemo = () => {
+      playSound("click");
+      if (demoCleanup) { demoCleanup(); demoCleanup = null; }
+      showScreen("screen-home");
+    };
+
+    window.openDemo = (type, level = 1) => {
+      playSound("click");
+      if (demoCleanup) { demoCleanup(); demoCleanup = null; }
+      showScreen("screen-demo");
+      const title = document.getElementById("demo-title");
+      const lvBar = document.getElementById("demo-level-bar");
+      const mount = document.getElementById("demo-mount");
+      lvBar.classList.add("hidden");
+      lvBar.innerHTML = "";
+
+      if (type === "boys_race" || type === "girls_archery") {
+        lvBar.classList.remove("hidden");
+        lvBar.innerHTML = [1, 2, 3, 4, 5].map(l => `
+          <button onclick="openDemo('${type}', ${l})" class="px-2.5 py-1 rounded-lg text-xs font-black ${l === level ? "bg-amber-400 text-slate-950" : "bg-slate-800 text-slate-300"}">Sv ${l}</button>
+        `).join("");
+        const q = pickRandomQuestions(STAGE1_POOL, 1)[0];
+        title.textContent = type === "boys_race" ? `🏎️ Demo: Erkekler Yarışı (Seviye ${level})` : `🏹 Demo: Kızlar Sürükle-Bırak Ok Atma (Seviye ${level})`;
+        mount.innerHTML = `<div id="demo-game-box" class="max-w-md mx-auto w-full flex-1 flex flex-col"></div>`;
+        const box = document.getElementById("demo-game-box");
+        const onDone = (res) => {
+          box.innerHTML = `
+            <div class="glass rounded-3xl p-6 text-center my-auto border ${res.isCorrect ? "border-emerald-400" : "border-rose-400"}">
+              <div class="text-5xl mb-2">${res.isCorrect ? "🎉" : "💥"}</div>
+              <h4 class="font-display text-2xl font-black text-white">${res.isCorrect ? "DOĞRU CEVAP!" : "KAÇIRDIN!"}</h4>
+              <p class="text-sm font-bold text-amber-300 mt-1">Kazanılan Puan: +${res.points}</p>
+              <button onclick="openDemo('${type}', ${Math.min(5, level + 1)})" class="btn-arcade mt-4 px-5 py-2.5 rounded-xl bg-amber-400 text-slate-950 font-black text-sm">Sonraki Seviye / Yeni Soru →</button>
+            </div>`;
+        };
+        demoCleanup = type === "boys_race" ? mountBoysRaceGame(box, q, level, onDone) : mountGirlsArcheryGame(box, q, level, onDone);
+      } else if (type === "maze") {
+        const q = pickRandomQuestions(STAGE2_POOL, 1)[0];
+        title.textContent = "🧭 Demo: 2'li 4 Yollu Mimari Labirent (HOST Görünümü)";
+        const demoVotes = { boys: [], girls: [] };
+        mount.innerHTML = `
+          <div class="glass rounded-2xl p-4 border border-emerald-400/40 flex flex-col gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-black text-emerald-300">ÖRNEK LABİRENT SORUSU</span>
+              <div class="flex gap-2">
+                <button onclick="demoMazeSimVote()" class="btn-arcade px-3.5 py-1.5 rounded-xl bg-indigo-500/30 border border-indigo-400/50 text-xs font-black text-white">🗳️ Rastgele Oy Simüle Et</button>
+                <button onclick="demoMazeReveal()" class="btn-arcade px-3.5 py-1.5 rounded-xl bg-emerald-400 text-slate-950 text-xs font-black">Kapıları Aç</button>
+              </div>
+            </div>
+            <p class="text-sm sm:text-base font-extrabold text-white">${q.q}</p>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-2">
+              ${q.options.map((o, i) => `<div class="${CHOICE_META[i].bg} border ${CHOICE_META[i].border} rounded-xl p-2 text-xs font-bold text-white"><strong class="text-amber-300">${CHOICE_META[i].key}:</strong> ${o}</div>`).join("")}
+            </div>
+          </div>
+          <div id="demo-mazes-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            ${renderArchitecturalMazePanel("boys", "ERKEKLER LABİRENTİ", 2, false, q.options, true)}
+            ${renderArchitecturalMazePanel("girls", "KIZLAR LABİRENTİ", 2, false, q.options, true)}
+          </div>`;
+
+        window.demoMazeSimVote = () => {
+          playSound("click");
+          demoVotes.boys.push({ choice: Math.random() < 0.65 ? q.correct : Math.floor(Math.random() * 4) });
+          demoVotes.girls.push({ choice: Math.random() < 0.65 ? q.correct : Math.floor(Math.random() * 4) });
+          updateArchitecturalMazeVisuals("boys", demoVotes.boys);
+          updateArchitecturalMazeVisuals("girls", demoVotes.girls);
+        };
+        window.demoMazeReveal = () => {
+          const bC = getMajorityIdx(demoVotes.boys);
+          const gC = getMajorityIdx(demoVotes.girls);
+          playSound("correct");
+          document.getElementById("demo-mazes-grid").innerHTML = `
+            ${renderArchitecturalMazePanel("boys", "ERKEKLER LABİRENTİ", bC === q.correct ? 3 : 2, bC !== q.correct, q.options, false, { choiceIdx: bC, isCorrect: bC === q.correct })}
+            ${renderArchitecturalMazePanel("girls", "KIZLAR LABİRENTİ", gC === q.correct ? 3 : 2, gC !== q.correct, q.options, false, { choiceIdx: gC, isCorrect: gC === q.correct })}`;
+        };
+      } else if (type === "penalty") {
+        let turn = 0, bScore = 0, gScore = 0;
+        title.textContent = "⚽ Demo: Penaltı Düellosu (Dönüşümlü Şutör / Kaleci)";
+
+        const renderPenaltyDemo = () => {
+          if (demoCleanup) { demoCleanup(); demoCleanup = null; }
+          const q = pickRandomQuestions(STAGE_PENALTY_POOL, 1)[0];
+          const shooterTeam = turn % 2 === 0 ? "boys" : "girls";
+          const gkTeam = shooterTeam === "boys" ? "girls" : "boys";
+
+          mount.innerHTML = `
+            <div class="glass rounded-2xl p-3 border border-lime-400/40 flex flex-wrap items-center justify-between gap-2 max-w-4xl mx-auto w-full">
+              <span class="text-xs font-black text-lime-300">TUR ${turn + 1}: ⚽ ŞUTÖR = ${shooterTeam === "boys" ? "ERKEKLER" : "KIZLAR"} • 🧤 KALECİ = ${gkTeam === "boys" ? "ERKEKLER" : "KIZLAR"}</span>
+              <span class="text-xs font-black text-white">Penaltı Skoru → ERKEKLER: <strong class="text-[#ffbe0b]">${bScore}</strong> | KIZLAR: <strong class="text-[#00d4ff]">${gScore}</strong></span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-4xl mx-auto w-full">
+              <div class="glass rounded-2xl p-4 border border-white/15 flex flex-col gap-2.5">
+                <p class="text-xs sm:text-sm font-extrabold text-white">${q.q}</p>
+                <div id="demo-pen-opts" class="grid grid-cols-1 gap-2">
+                  ${q.options.map((opt, i) => `
+                    <button onclick="demoPenaltyShoot(${i})" class="btn-arcade p-2.5 rounded-xl ${CHOICE_META[i].bg} border ${CHOICE_META[i].border} text-left flex items-center gap-2">
+                      <span class="w-7 h-7 rounded-lg ${CHOICE_META[i].badge} text-slate-950 font-black text-xs flex items-center justify-center shrink-0">${CHOICE_META[i].key}</span>
+                      <span class="text-xs font-bold text-white">${opt}</span>
+                    </button>`).join("")}
+                </div>
+                <div id="demo-pen-msg" class="hidden p-3 rounded-xl text-center text-xs font-black"></div>
+              </div>
+              <div class="glass rounded-2xl p-2 border border-lime-400/40 h-[270px] sm:h-[320px]">
+                <canvas id="demo-pen-canvas" class="game-canvas"></canvas>
+              </div>
+            </div>`;
+
+          demoCleanup = mountPenaltyStadiumCanvas(document.getElementById("demo-pen-canvas"), { shooterTeam, gkTeam, animate: false, outcome: "idle", shotCorner: 1, gkCorner: 1 });
+
+          window.demoPenaltyShoot = (choiceIdx) => {
+            const shooterOk = choiceIdx === q.correct;
+            const gkOk = Math.random() < 0.45;
+            const shotCorner = Math.floor(Math.random() * 3);
+            let gkCorner = Math.floor(Math.random() * 3);
+            let outcome = "miss", delta = 0, msg = "";
+
+            if (shooterOk && !gkOk) {
+              outcome = "goal"; delta = 1;
+              if (gkCorner === shotCorner) gkCorner = (shotCorner + 1) % 3;
+              msg = "⚽ GOOOOL! Şutör doğru bildi, kaleci bilemedi (+1 Puan)!";
+              playSound("goal");
+            } else if (shooterOk && gkOk) {
+              outcome = "save"; delta = 0; gkCorner = shotCorner;
+              msg = "🧤 KURTARIŞ! İki taraf da bildi, gol yok (0 Puan).";
+              playSound("bounce");
+            } else {
+              outcome = "miss"; delta = -1;
+              msg = gkOk ? "❌ Şutör bilemedi, kaleci bildi → Gol yok (-1 Puan)!" : "💨 Kimse bilemedi → Gol yok, şutör -1 Puan kaybetti!";
+              playSound("wrong");
+            }
+
+            if (shooterTeam === "boys") bScore += delta; else gScore += delta;
+            if (demoCleanup) demoCleanup();
+            demoCleanup = mountPenaltyStadiumCanvas(document.getElementById("demo-pen-canvas"), { shooterTeam, gkTeam, animate: true, outcome, shotCorner, gkCorner });
+
+            document.getElementById("demo-pen-opts").classList.add("pointer-events-none", "opacity-50");
+            const m = document.getElementById("demo-pen-msg");
+            m.classList.remove("hidden");
+            m.className = `p-3 rounded-xl text-center text-xs font-black ${outcome === "goal" ? "bg-emerald-500/25 text-emerald-200" : outcome === "save" ? "bg-cyan-500/25 text-cyan-200" : "bg-rose-500/25 text-rose-200"}`;
+            m.innerHTML = `${msg}<br/><button onclick="nextDemoPenalty()" class="mt-2 px-4 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-black">Sırayı Değiştir (Sonraki Tur) →</button>`;
+          };
+          window.nextDemoPenalty = () => { turn++; renderPenaltyDemo(); };
+        };
+        renderPenaltyDemo();
+      } else if (type === "vault") {
+        const q = pickRandomQuestions(STAGE3_POOL, 1)[0];
+        title.textContent = "🔐 Demo: Şıksız Yazmalı Şifre Kırıcı Final (2x Patron)";
+        mount.innerHTML = `
+          <div class="glass rounded-3xl p-6 max-w-lg mx-auto w-full flex flex-col gap-4 border border-purple-400/50 my-auto">
+            <span class="px-3 py-1 rounded-xl bg-amber-400 text-slate-950 font-black text-xs self-start">👑 2X PUANLI PATRON SORUSU</span>
+            <p class="text-base font-extrabold text-white">${q.q}</p>
+            <div class="text-center font-display text-xl font-black text-amber-300 tracking-widest">${q.maskHint}</div>
+            <div id="demo-v-hint" class="hidden text-center text-xs font-bold text-cyan-300">${q.firstLetterHint}</div>
+            <input id="demo-v-in" type="text" placeholder="Cevabı yaz..." class="w-full px-4 py-3 rounded-2xl bg-slate-900 border border-white/25 text-white font-bold text-center text-lg" />
+            <div class="grid grid-cols-3 gap-2">
+              <button onclick="document.getElementById('demo-v-hint').classList.remove('hidden')" class="btn-arcade py-2.5 rounded-xl bg-slate-800 text-cyan-300 font-black text-xs">💡 İpucu</button>
+              <button onclick="checkDemoVault()" class="col-span-2 btn-arcade py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-rose-500 text-slate-950 font-black text-sm">ŞİFREYİ KIR 🔓</button>
+            </div>
+            <div id="demo-v-res" class="hidden p-3 rounded-xl text-center font-black text-sm"></div>
+          </div>`;
+
+        window.checkDemoVault = () => {
+          const val = document.getElementById("demo-v-in").value;
+          const ok = checkTypedAnswer(val, q);
+          playSound(ok ? "correct" : "wrong");
+          const r = document.getElementById("demo-v-res");
+          r.classList.remove("hidden");
+          r.className = `p-3 rounded-xl text-center font-black text-sm ${ok ? "bg-emerald-500/25 text-emerald-200" : "bg-rose-500/25 text-rose-200"}`;
+          r.innerHTML = `${ok ? `🔓 DOĞRU! (${q.displayAnswer}) +200 Puan!` : `🔒 YANLIŞ! Doğru cevap: ${q.displayAnswer}`}<br/><button onclick="openDemo('vault')" class="mt-2 px-4 py-1 rounded-lg bg-amber-400 text-slate-950 text-xs">Yeni Soru →</button>`;
+        };
+      }
+    };
+
+    // =========================================================================
+    // 15. BOOTSTRAP ON PAGE LOAD
+    // =========================================================================
+    function bootstrap() {
+      const bEl = document.getElementById("home-mascot-boys");
+      const gEl = document.getElementById("home-mascot-girls");
+      if (bEl) bEl.innerHTML = getMcQueenSVG();
+      if (gEl) gEl.innerHTML = getAnnaSVG();
+
+      // Auto-fill room code if opened via QR link (?room=XXXX)
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const r = params.get("room");
+        if (r && /^\d{4}$/.test(r)) {
+          document.getElementById("join-code").value = r;
+          showScreen("screen-join");
+        }
+      } catch (e) {}
+
+      initRealtimeBackend();
+    }
+
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", bootstrap);
+    else bootstrap();
+  </script>
+</body>
+</html>
