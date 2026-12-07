@@ -123,7 +123,7 @@
               BÜYÜK ARENA • ERKEKLER vs KIZLAR
             </p>
             <p class="text-slate-300 text-xs sm:text-sm max-w-lg mx-auto leading-relaxed">
-              Firebase veya kurulum gerektirmeden <strong>doğrudan online</strong> oyna! 69 soruluk havuz, ortak <strong>Neon Hiper-Pist</strong>, kaçış hissi veren <strong>Canlı Tapınak Labirenti</strong>, <strong>Penaltı Düellosu</strong> ve <strong>2x Şifre Finali</strong> seni bekliyor.
+              <strong>Firebase</strong> altyapısı ve <strong>GitHub Pages</strong> uyumuyla online oyna! 69 soruluk havuz, ortak <strong>Neon Hiper-Pist</strong>, kaçış hissi veren <strong>Canlı Tapınak Labirenti</strong>, <strong>Penaltı Düellosu</strong> ve <strong>2x Şifre Finali</strong> seni bekliyor.
             </p>
           </div>
 
@@ -308,9 +308,20 @@
 
   <script>
     // =========================================================================
-    // 1. ZERO-CONFIG ONLINE REALTIME ENGINE (MQTT-WSS + PEERJS P2P + LOCAL BC)
-    //    No Firebase, no API keys, no server setup required!
+    // 1. FIREBASE FIRESTORE PRIMARY + ZERO-CONFIG ONLINE FALLBACK ENGINE
     // =========================================================================
+    // ===================== FIREBASE AYARLARI (SENİN PROJEN) ==================
+    const MY_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCCdLeeAi1XVE4JdHl7cwvqya4VJH9CxJI",
+      authDomain: "vahyin-izinde-579fb.firebaseapp.com",
+      projectId: "vahyin-izinde-579fb",
+      storageBucket: "vahyin-izinde-579fb.firebasestorage.app",
+      messagingSenderId: "178102395561",
+      appId: "1:178102395561:web:fb1d9680f971df64717fb8"
+    };
+    const FIREBASE_APP_ID = typeof __app_id !== "undefined" ? __app_id : "vahyin-izinde-8dkab";
+    // =========================================================================
+
     const MQTT_BROKERS = [
       { id: "m0", name: "EMQX", url: "wss://broker.emqx.io:8084/mqtt" },
       { id: "m1", name: "HiveMQ", url: "wss://broker.hivemq.com:8884/mqtt" },
@@ -321,13 +332,114 @@
     const bc = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel("vahyin_izinde_sync_v5") : null;
     const localRooms = new Map(); // code -> { room, players: Map, answers: Map }
 
-    let activeTransport = "local"; // "mqtt" | "peer" | "local"
+    let fbMods = null;
+    let fbDb = null;
+    let fbAuth = null;
+    let fbUser = null;
+    let fbAvailable = false;
+    let fbInitError = "";
+    let firebaseReadyPromise = null;
+    let fbUnsubs = [];
+
+    let activeTransport = "local"; // "firebase" | "mqtt" | "peer" | "local"
     let activeBroker = null; // { id, name, url }
     let mqttClient = null;
     let peerInstance = null;
     let hostPeerConns = [];
     let playerPeerConn = null;
     let customHostedBaseUrl = "";
+
+    function withTimeout(promise, ms, label = "İşlem") {
+      return Promise.race([
+        promise,
+        new Promise((_, rej) => setTimeout(() => rej(new Error(label + " zaman aşımı (" + (ms / 1000) + " sn)")), ms))
+      ]);
+    }
+
+    async function initFirebaseBackend() {
+      const hasEnvCfg = typeof __firebase_config !== "undefined" && __firebase_config;
+      const hasMyCfg = !!(MY_FIREBASE_CONFIG.apiKey && MY_FIREBASE_CONFIG.projectId);
+      if (!hasEnvCfg && !hasMyCfg) {
+        fbInitError = "Firebase ayarları boş.";
+        return false;
+      }
+      try {
+        const cfg = hasEnvCfg
+          ? (typeof __firebase_config === "string" ? JSON.parse(__firebase_config) : __firebase_config)
+          : MY_FIREBASE_CONFIG;
+
+        const [appMod, authMod, fsMod] = await withTimeout(Promise.all([
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+        ]), 7000, "Firebase SDK yükleme");
+
+        fbMods = { ...appMod, ...authMod, ...fsMod };
+        const existing = fbMods.getApps ? fbMods.getApps() : [];
+        const app = existing.length ? existing[0] : fbMods.initializeApp(cfg);
+        fbAuth = fbMods.getAuth(app);
+
+        try {
+          fbDb = fbMods.initializeFirestore(app, { experimentalForceLongPolling: true });
+        } catch (e) {
+          fbDb = fbMods.getFirestore(app);
+        }
+
+        try {
+          if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+            await withTimeout(fbMods.signInWithCustomToken(fbAuth, __initial_auth_token), 5000, "Firebase Auth");
+          } else if (!fbAuth.currentUser) {
+            await withTimeout(fbMods.signInAnonymously(fbAuth), 5000, "Firebase Anonim Giriş");
+          }
+          fbUser = fbAuth.currentUser;
+        } catch (authErr) {
+          // If Anonymous Auth is disabled or domain not yet authorized, Firestore may still allow public rules
+          fbInitError = (authErr?.code ? authErr.code + ": " : "") + (authErr?.message || String(authErr));
+          console.warn("Firebase Auth uyarısı:", fbInitError);
+        }
+
+        fbAvailable = !!fbDb;
+        return fbAvailable;
+      } catch (err) {
+        fbAvailable = false;
+        fbInitError = (err?.code ? err.code + ": " : "") + (err?.message || String(err));
+        console.warn("Firebase başlatılamadı, yedek ağ kullanılacak:", fbInitError);
+        return false;
+      }
+    }
+
+    function detachFirebaseListeners() {
+      fbUnsubs.forEach(u => { try { u(); } catch (e) {} });
+      fbUnsubs = [];
+    }
+
+    function subscribeFirebaseRoom(code) {
+      detachFirebaseListeners();
+      if (!fbDb || !fbMods) return;
+      const rRef = fbMods.doc(fbDb, "artifacts", FIREBASE_APP_ID, "public", "data", "rooms", code);
+      const pCol = fbMods.collection(fbDb, "artifacts", FIREBASE_APP_ID, "public", "data", `room_${code}_players`);
+      const aCol = fbMods.collection(fbDb, "artifacts", FIREBASE_APP_ID, "public", "data", `room_${code}_answers`);
+
+      fbUnsubs.push(fbMods.onSnapshot(rRef, snap => {
+        if (snap.exists() && roomCode === code) handleRoomUpdate(snap.data());
+      }, err => console.warn("Firebase room listen:", err)));
+
+      fbUnsubs.push(fbMods.onSnapshot(pCol, snap => {
+        if (roomCode !== code) return;
+        const list = [];
+        snap.forEach(d => list.push(d.data()));
+        handlePlayersUpdate(list);
+      }, err => console.warn("Firebase players listen:", err)));
+
+      if (role === "host") {
+        fbUnsubs.push(fbMods.onSnapshot(aCol, snap => {
+          if (roomCode !== code) return;
+          const list = [];
+          snap.forEach(d => list.push(d.data()));
+          handleAnswersUpdate(list);
+        }, err => console.warn("Firebase answers listen:", err)));
+      }
+    }
 
     function setSyncBadge(text, tone = "neutral") {
       const badge = document.getElementById("sync-mode-badge");
@@ -355,6 +467,7 @@
     }
 
     function closeOnlineConnections() {
+      detachFirebaseListeners();
       if (mqttClient) {
         try { mqttClient.end(true); } catch (e) {}
         mqttClient = null;
@@ -597,14 +710,24 @@
       });
     }
 
-    // Unified DB helpers (Local Memory + BroadcastChannel + Active Online Transport)
+    // Unified DB helpers (Local + BroadcastChannel + Firebase / MQTT / PeerJS)
+    async function fbGetRoom(code) {
+      if (!fbAvailable || !fbDb || !fbMods) return null;
+      const ref = fbMods.doc(fbDb, "artifacts", FIREBASE_APP_ID, "public", "data", "rooms", code);
+      const snap = await withTimeout(fbMods.getDoc(ref), 5500, "Firebase oda okuma");
+      return snap.exists() ? snap.data() : null;
+    }
+
     async function dbSetRoom(code, data) {
       const lr = ensureLocalRoom(code);
       lr.room = { ...data };
       broadcastLocal("room", code, lr.room);
       if (roomCode === code) handleRoomUpdate(lr.room);
 
-      if (activeTransport === "mqtt" && mqttClient) {
+      if (activeTransport === "firebase" && fbDb && fbMods) {
+        const ref = fbMods.doc(fbDb, "artifacts", FIREBASE_APP_ID, "public", "data", "rooms", code);
+        await withTimeout(fbMods.setDoc(ref, lr.room), 6500, "Firebase oda yazma");
+      } else if (activeTransport === "mqtt" && mqttClient) {
         mqttClient.publish(`${TOPIC_PREFIX}/${code}/room`, JSON.stringify(lr.room), { qos: 1, retain: true });
       } else if (activeTransport === "peer") {
         hostPeerConns.forEach(c => { if (c.open) c.send({ type: "room", payload: lr.room }); });
@@ -617,7 +740,10 @@
       broadcastLocal("room", code, lr.room);
       if (roomCode === code) handleRoomUpdate(lr.room);
 
-      if (activeTransport === "mqtt" && mqttClient) {
+      if (activeTransport === "firebase" && fbDb && fbMods) {
+        const ref = fbMods.doc(fbDb, "artifacts", FIREBASE_APP_ID, "public", "data", "rooms", code);
+        await fbMods.updateDoc(ref, patch);
+      } else if (activeTransport === "mqtt" && mqttClient) {
         mqttClient.publish(`${TOPIC_PREFIX}/${code}/room`, JSON.stringify(lr.room), { qos: 1, retain: true });
       } else if (activeTransport === "peer") {
         hostPeerConns.forEach(c => { if (c.open) c.send({ type: "room", payload: lr.room }); });
@@ -633,7 +759,10 @@
       broadcastLocal("player", code, merged);
       if (roomCode === code) handlePlayersUpdate(Array.from(lr.players.values()));
 
-      if (activeTransport === "mqtt" && mqttClient) {
+      if (activeTransport === "firebase" && fbDb && fbMods) {
+        const ref = fbMods.doc(fbDb, "artifacts", FIREBASE_APP_ID, "public", "data", `room_${code}_players`, playerId);
+        await fbMods.setDoc(ref, merged, { merge: true });
+      } else if (activeTransport === "mqtt" && mqttClient) {
         mqttClient.publish(`${TOPIC_PREFIX}/${code}/p/${playerId}`, JSON.stringify(merged), { qos: 1, retain: true });
       } else if (activeTransport === "peer") {
         if (role === "host") {
@@ -652,7 +781,10 @@
       broadcastLocal("answer", code, full);
       if (roomCode === code) handleAnswersUpdate(Array.from(lr.answers.values()));
 
-      if (activeTransport === "mqtt" && mqttClient) {
+      if (activeTransport === "firebase" && fbDb && fbMods) {
+        const ref = fbMods.doc(fbDb, "artifacts", FIREBASE_APP_ID, "public", "data", `room_${code}_answers`, ansId);
+        await fbMods.setDoc(ref, full);
+      } else if (activeTransport === "mqtt" && mqttClient) {
         mqttClient.publish(`${TOPIC_PREFIX}/${code}/a/${full.roundId}/${full.playerId}`, JSON.stringify(full), { qos: 1, retain: true });
       } else if (activeTransport === "peer") {
         if (role === "host") {
@@ -1166,6 +1298,7 @@
       const initData = {
         code: roomCode,
         sid,
+        transportMode: "local",
         status: "lobby",
         s1Ids, s2Ids, s2RecIds, penaltyIds, s3Ids,
         qIndex: 0, recoveryIndex: 0, roundId: "lobby", roundEndsAt: 0,
@@ -1178,11 +1311,34 @@
       };
 
       document.getElementById("host-room-code").textContent = roomCode;
-      setSyncBadge("🔄 Çevrimiçi oda kuruluyor...", "warn");
+      setSyncBadge("🔄 Firebase bağlanıyor...", "warn");
       showScreen("screen-host");
       await dbSetRoom(roomCode, initData);
 
-      // Connect zero-config online relay in background without blocking UI
+      if (firebaseReadyPromise) await firebaseReadyPromise;
+      if (role !== "host") return;
+
+      // 1) Primary: Firebase Firestore
+      if (fbAvailable) {
+        try {
+          activeTransport = "firebase";
+          await dbSetRoom(roomCode, { ...roomState, code: roomCode, transportMode: "firebase" });
+          subscribeFirebaseRoom(roomCode);
+          setSyncBadge("🟢 Firebase Canlı Bağlı", "ok");
+          lastRenderedKey = "";
+          renderHostScreen();
+          showToast(`Oda ${roomCode} Firebase'de kuruldu!`, "🎉");
+          return;
+        } catch (fbErr) {
+          fbInitError = (fbErr?.code ? fbErr.code + ": " : "") + (fbErr?.message || String(fbErr));
+          console.warn("Firebase oda yazılamadı, yedek buluta geçiliyor:", fbInitError);
+          activeTransport = "local";
+          detachFirebaseListeners();
+        }
+      }
+
+      // 2) Automatic Cloud Fallback: MQTT over WSS
+      setSyncBadge("🔄 Yedek buluta bağlanıyor...", "warn");
       const mqttRes = await connectFirstHealthyMqtt();
       if (role !== "host") {
         if (mqttRes?.client) try { mqttRes.client.end(true); } catch (e) {}
@@ -1200,27 +1356,30 @@
         activeBroker = mqttRes.broker;
         mqttClient = mqttRes.client;
         attachHostMqttHandlers(mqttClient, roomCode, sid);
-        await dbSetRoom(roomCode, { ...roomState, code: roomCode });
-        setSyncBadge(`🟢 Çevrimiçi Canlı (${activeBroker.name})`, "ok");
+        await dbSetRoom(roomCode, { ...roomState, code: roomCode, transportMode: "mqtt" });
+        setSyncBadge(`🟡 Yedek Bulut (${activeBroker.name})`, "ok");
         lastRenderedKey = "";
         renderHostScreen();
-        showToast(`Oda ${roomCode} çevrimiçi yayında!`, "🎉");
+        showToast(`Oda ${roomCode} yedek bulutta açıldı!`, "🎉");
       } else {
-        // Fallback to Port 443 PeerJS WebRTC
+        // 3) Port 443 PeerJS WebRTC Fallback
         try {
           const peer = await initPeerHost(roomCode);
           if (role !== "host") { peer.destroy(); return; }
           activeTransport = "peer";
           peerInstance = peer;
           attachHostPeerHandlers(peer, roomCode);
-          setSyncBadge("🟢 P2P Canlı (Port 443)", "ok");
+          await dbSetRoom(roomCode, { ...roomState, code: roomCode, transportMode: "peer" });
+          setSyncBadge("🟡 P2P Canlı (Port 443)", "ok");
           lastRenderedKey = "";
           renderHostScreen();
           showToast(`Oda ${roomCode} P2P olarak kuruldu!`, "🎉");
         } catch (err) {
           activeTransport = "local";
-          setSyncBadge("📡 Yerel / Bot Modu (Çevrimdışı)", "neutral");
-          showToast("İnternet rölesine ulaşılamadı; yerel sekme & bot modunda açık.", "📡");
+          setSyncBadge("📡 Yerel / Bot Modu", "neutral");
+          lastRenderedKey = "";
+          renderHostScreen();
+          showToast("Yerel sekme ve bot modunda açıldı.", "📡");
         }
       }
     };
@@ -1256,6 +1415,8 @@
       const hintTransport = params.get("t");
       const hintSid = params.get("s");
 
+      if (firebaseReadyPromise) await firebaseReadyPromise;
+
       // 1) Check BroadcastChannel first (same-browser instant test)
       let foundLocal = ensureLocalRoom(code).room;
       if (!foundLocal && bc) {
@@ -1265,61 +1426,73 @@
       }
 
       let connected = false;
-      if (foundLocal) {
+      if (foundLocal && (!foundLocal.transportMode || foundLocal.transportMode === "local")) {
         activeTransport = "local";
         roomState = foundLocal;
         connected = true;
       } else {
-        // 2) Try online brokers / PeerJS
-        try {
-          if (hintTransport === "peer") {
-            const pRes = await probePeerRoom(code, 5500);
-            activeTransport = "peer";
-            peerInstance = pRes.peer;
-            playerPeerConn = pRes.conn;
-            roomState = pRes.room;
-            attachPlayerPeerHandlers(pRes.conn, code);
-            connected = true;
-          } else {
-            const targetBrokers = hintTransport
-              ? MQTT_BROKERS.filter(b => b.id === hintTransport).concat(MQTT_BROKERS.filter(b => b.id !== hintTransport))
-              : MQTT_BROKERS;
-
-            // Race probes if no hint, or prioritize hinted broker
-            let match = null;
-            if (hintTransport) {
-              for (const b of targetBrokers) {
-                try {
-                  match = await probeMqttRoom(b, code, hintSid, 3200);
-                  break;
-                } catch (e) {}
-              }
-            } else {
-              try {
-                match = await Promise.any(targetBrokers.map(b => probeMqttRoom(b, code, null, 3800)));
-              } catch (e) { match = null; }
-            }
-
-            if (match) {
-              activeTransport = "mqtt";
-              activeBroker = match.broker;
-              mqttClient = match.client;
-              roomState = match.room;
-              attachPlayerMqttHandlers(mqttClient, code, roomState.sid);
+        // 2) Try Firebase Firestore first (when hinted "fb" or no non-fb hint)
+        if (fbAvailable && (!hintTransport || hintTransport === "fb")) {
+          try {
+            const fbRoom = await fbGetRoom(code);
+            if (fbRoom && fbRoom.code) {
+              activeTransport = "firebase";
+              roomState = fbRoom;
+              subscribeFirebaseRoom(code);
               connected = true;
-            } else {
-              // Last resort: PeerJS port 443
-              const pRes = await probePeerRoom(code, 4200);
+            }
+          } catch (fbErr) {
+            console.warn("Firebase oda okuma hatası:", fbErr);
+          }
+        }
+
+        // 3) Fallback to MQTT / PeerJS if room wasn't on Firebase
+        if (!connected) {
+          try {
+            if (hintTransport === "peer") {
+              const pRes = await probePeerRoom(code, 5500);
               activeTransport = "peer";
               peerInstance = pRes.peer;
               playerPeerConn = pRes.conn;
               roomState = pRes.room;
               attachPlayerPeerHandlers(pRes.conn, code);
               connected = true;
+            } else {
+              const targetBrokers = (hintTransport && hintTransport !== "fb")
+                ? MQTT_BROKERS.filter(b => b.id === hintTransport).concat(MQTT_BROKERS.filter(b => b.id !== hintTransport))
+                : MQTT_BROKERS;
+
+              let match = null;
+              if (hintTransport && hintTransport !== "fb") {
+                for (const b of targetBrokers) {
+                  try { match = await probeMqttRoom(b, code, hintSid, 3200); break; } catch (e) {}
+                }
+              } else {
+                try {
+                  match = await Promise.any(targetBrokers.map(b => probeMqttRoom(b, code, null, 3600)));
+                } catch (e) { match = null; }
+              }
+
+              if (match) {
+                activeTransport = "mqtt";
+                activeBroker = match.broker;
+                mqttClient = match.client;
+                roomState = match.room;
+                attachPlayerMqttHandlers(mqttClient, code, roomState.sid);
+                connected = true;
+              } else {
+                const pRes = await probePeerRoom(code, 4200);
+                activeTransport = "peer";
+                peerInstance = pRes.peer;
+                playerPeerConn = pRes.conn;
+                roomState = pRes.room;
+                attachPlayerPeerHandlers(pRes.conn, code);
+                connected = true;
+              }
             }
+          } catch (err) {
+            connected = false;
           }
-        } catch (err) {
-          connected = false;
         }
       }
 
@@ -1343,10 +1516,14 @@
 
       showScreen("screen-play");
       handleRoomUpdate(roomState);
-      await dbSetPlayer(roomCode, myPlayerId, {
-        id: myPlayerId, sid: roomState.sid, name: myPlayerName, team: myTeam,
-        stage1Score: 0, stage3Score: 0, isBot: false, joinedAt: Date.now()
-      });
+      try {
+        await dbSetPlayer(roomCode, myPlayerId, {
+          id: myPlayerId, sid: roomState.sid, name: myPlayerName, team: myTeam,
+          stage1Score: 0, stage3Score: 0, isBot: false, joinedAt: Date.now()
+        });
+      } catch (e) {
+        console.warn("Oyuncu kaydı uyarısı:", e);
+      }
       showToast(`${myPlayerName} olarak arenaya katıldın!`, "🚀");
     };
 
@@ -1699,6 +1876,12 @@
       if (s1b) s1b.textContent = `${bAns.length} / ${bTot}`;
       if (s1g) s1g.textContent = `${gAns.length} / ${gTot}`;
 
+      const st = computeScores();
+      const s1bAvg = document.getElementById("host-s1-boys-avg");
+      const s1gAvg = document.getElementById("host-s1-girls-avg");
+      if (s1bAvg) s1bAvg.textContent = `${st.boysS1Avg} Puan`;
+      if (s1gAvg) s1gAvg.textContent = `${st.girlsS1Avg} Puan`;
+
       const s1Feed = document.getElementById("host-s1-feed");
       if (s1Feed) {
         const recent = [...rAns].sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 10);
@@ -1737,8 +1920,12 @@
       if (status === "lobby") {
         badge.textContent = "LOBİ • OYUNCULAR BEKLENİYOR";
         const isFileProtocol = window.location.protocol === "file:";
-        const rawBase = customHostedBaseUrl || window.location.href.split("?")[0];
-        const tParam = activeTransport === "mqtt" && activeBroker ? `&t=${activeBroker.id}` : activeTransport === "peer" ? "&t=peer" : "";
+        const rawBase = customHostedBaseUrl || (window.location.protocol.startsWith("http")
+          ? (window.location.origin + window.location.pathname)
+          : window.location.href.split("?")[0].split("#")[0]);
+        const tParam = activeTransport === "firebase" ? "&t=fb"
+          : activeTransport === "mqtt" && activeBroker ? `&t=${activeBroker.id}`
+          : activeTransport === "peer" ? "&t=peer" : "";
         const joinUrl = `${rawBase}?room=${roomCode}${tParam}&s=${roomState.sid || ""}`;
         const qrMarkup = buildQRMarkup(joinUrl);
 
@@ -1756,17 +1943,23 @@
                 </div>
               ` : `
                 <div class="w-full rounded-2xl bg-amber-500/15 border border-amber-400/50 p-3.5 text-left space-y-2">
-                  <p class="text-xs font-extrabold text-amber-300">📱 Öğrenci Telefonundan Katılım Notu:</p>
+                  <p class="text-xs font-extrabold text-amber-300">📱 GitHub Pages ile Telefonlara Aç:</p>
                   <p class="text-[11px] text-slate-200 leading-relaxed">
-                    Şu an dosyayı bilgisayarından (<code class="text-amber-200">file://</code>) açtın. Telefonların karekodla bağlanabilmesi için bu dosyayı <strong>app.netlify.com/drop</strong> adresine sürükleyip bırakarak 10 saniyede ücretsiz bir <strong>https://</strong> linki alabilirsin (kodlama gerektirmez!).
+                    Şu an dosyayı bilgisayarından (<code class="text-amber-200">file://</code>) açtın. Bu dosyayı GitHub depona yükleyip <strong>GitHub Pages</strong>'i açtığında (<code class="text-cyan-200">https://kullanici.github.io/...</code>) karekod otomatik çalışır!
                   </p>
                   <div class="flex gap-1.5">
-                    <input id="custom-host-url-input" type="url" placeholder="https://senin-oyunun.netlify.app" value="${customHostedBaseUrl}"
+                    <input id="custom-host-url-input" type="url" placeholder="https://kullanici.github.io/oyun" value="${customHostedBaseUrl}"
                       class="flex-1 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-white/20 text-[11px] text-white" />
                     <button onclick="applyCustomHostUrl()" class="px-2.5 py-1.5 rounded-lg bg-amber-400 text-slate-950 font-black text-[11px]">QR Üret</button>
                   </div>
                 </div>
               `}
+
+              ${(activeTransport !== "firebase" && fbInitError) ? `
+                <div class="w-full rounded-xl bg-amber-500/10 border border-amber-400/40 px-3 py-2 text-[11px] text-amber-200 leading-snug">
+                  <strong>Firebase Yedek Modda:</strong> ${fbInitError.includes("permission") ? "Firestore kurallarını açmalısın." : fbInitError} Oyun şu an yedek bulut üzerinden sorunsuz devam ediyor.
+                </div>
+              ` : ""}
 
               <div class="w-full flex flex-col gap-2">
                 <button onclick="copyHostJoinLink()" class="btn-arcade w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/15 text-xs font-black text-white">📋 Katılım Linkini Kopyala</button>
@@ -1909,18 +2102,18 @@
                 </div>`).join("")}
             </div>
 
-            <div class="grid grid-cols-2 gap-4">
-              <div class="glass-boys rounded-2xl p-3.5 flex items-center justify-between">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="glass-boys rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <span class="text-xs font-black text-[#ffbe0b] block">🔥 ERKEKLER (ORTALAMA)</span>
-                  <span class="font-display text-2xl font-black text-white">${st.boysS1Avg} Puan</span>
+                  <span id="host-s1-boys-avg" class="font-display text-2xl font-black text-white">${st.boysS1Avg} Puan</span>
                 </div>
                 <span class="text-xs font-black text-slate-300">Biten: <strong id="host-s1-boys-done">0 / 0</strong></span>
               </div>
-              <div class="glass-girls rounded-2xl p-3.5 flex items-center justify-between">
+              <div class="glass-girls rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <span class="text-xs font-black text-[#00d4ff] block">❄️ KIZLAR (ORTALAMA)</span>
-                  <span class="font-display text-2xl font-black text-white">${st.girlsS1Avg} Puan</span>
+                  <span id="host-s1-girls-avg" class="font-display text-2xl font-black text-white">${st.girlsS1Avg} Puan</span>
                 </div>
                 <span class="text-xs font-black text-slate-300">Biten: <strong id="host-s1-girls-done">0 / 0</strong></span>
               </div>
@@ -3696,6 +3889,7 @@
     // 15. BOOTSTRAP ON PAGE LOAD
     // =========================================================================
     function bootstrap() {
+      firebaseReadyPromise = initFirebaseBackend();
       const bEl = document.getElementById("home-mascot-boys");
       const gEl = document.getElementById("home-mascot-girls");
       if (bEl) bEl.innerHTML = getBoysEmblemSVG();
